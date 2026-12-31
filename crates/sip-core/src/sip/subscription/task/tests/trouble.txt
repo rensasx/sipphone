@@ -1,0 +1,354 @@
+
+lamp
+  no answer [new, lapsed]: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (no answer)
+  no answer [running]: again in 30 s, same dialog, dialog of 101@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, dialog of 101@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (503)
+  no time granted: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (the PBX granted no subscription time)
+  403: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (403)
+  404: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (404)
+  405: never again, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (405)
+  408 [new, lapsed]: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (408)
+  408 [running]: again in 30 s, same dialog, dialog of 101@pbx over UDP; tells nothing
+  415: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (415)
+  423: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (423)
+  480: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (480)
+  481 [new]: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (481)
+  481 [running, lapsed]: again in 0 s, new dialog, dialog of 101@pbx over UDP; tells nothing
+  489: never again, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (489)
+  500: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (500)
+  501: never again, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (501)
+  503: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (503)
+  603: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (603)
+  604: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (604)
+  terminated: again in 30 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX)
+  terminated;reason=deactivated: again in 0 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX (deactivated))
+  terminated;reason=timeout: again in 0 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX (timeout))
+  terminated;reason=rejected: never again, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX (rejected))
+  terminated;reason=noresource: never again, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX (noresource))
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, dialog of 101@pbx over UDP; tells 101@pbx Unknown (subscription ended by the PBX (giveup))
+  no NOTIFY after a first SUBSCRIBE, line Checking: again in 30 s, same dialog, dialog of 101@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed: as planned, same dialog, dialog of 101@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent: again in 30 s, same dialog, dialog of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking: again in 0 s, new dialog, dialog of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed: as planned, same dialog, dialog of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent: again in 30 s, same dialog, dialog of 101@pbx over UDP; tells nothing
+
+reachability
+  no answer [new, lapsed]: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  no answer [running]: again in 30 s, same dialog, presence of 101@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, presence of 101@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  no time granted: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  403: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  404: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  405: never again, new dialog, presence of 101@pbx over UDP; tells nothing
+  408 [new, lapsed]: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  408 [running]: again in 30 s, same dialog, presence of 101@pbx over UDP; tells nothing
+  415: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  423: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  480: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  481 [new]: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  481 [running, lapsed]: again in 0 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  489: never again, new dialog, presence of 101@pbx over UDP; tells nothing
+  500: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  501: never again, new dialog, presence of 101@pbx over UDP; tells nothing
+  503: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  603: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  604: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated: again in 30 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated;reason=deactivated: again in 0 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated;reason=rejected: never again, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated;reason=noresource: never again, new dialog, presence of 101@pbx over UDP; tells nothing
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking: again in 30 s, same dialog, presence of 101@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed: as planned, same dialog, presence of 101@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent: again in 30 s, same dialog, presence of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking: again in 0 s, new dialog, presence of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed: as planned, same dialog, presence of 101@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent: again in 30 s, same dialog, presence of 101@pbx over UDP; tells nothing
+
+mailbox
+  no answer [new, lapsed]: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  no answer [running]: again in 30 s, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  no time granted: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  403: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  404: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  405: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  408 [new, lapsed]: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  408 [running]: again in 30 s, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  415: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  423: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  480: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  481 [new]: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  481 [running, lapsed]: again in 0 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  489: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  500: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  501: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  503: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  603: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells line Unverified
+  604: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated: again in 30 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  terminated;reason=deactivated: again in 0 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  terminated;reason=rejected: never again, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  terminated;reason=noresource: never again, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking: again in 30 s, same dialog, message-summary of alice@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed: as planned, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent: again in 30 s, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking: again in 0 s, new dialog, message-summary of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed: as planned, same dialog, message-summary of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent: again in 30 s, same dialog, message-summary of alice@pbx over UDP; tells nothing
+
+own extension
+  no answer [new, lapsed]: again in 30 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  no answer [running]: again in 30 s, same dialog, dialog of alice@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, dialog of alice@pbx over UDP; tells nothing
+  503, retry after 7 s: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  no time granted: again in 30 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  403: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  404: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  405: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  408 [new, lapsed]: again in 30 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  408 [running]: again in 30 s, same dialog, dialog of alice@pbx over UDP; tells nothing
+  415: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  423: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  480: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  481 [new]: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  481 [running, lapsed]: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  489: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  500: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  501: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  503: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  603: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  604: never again, new dialog, dialog of alice@pbx over UDP; tells line Unverified
+  terminated: again in 30 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated;reason=deactivated: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated;reason=rejected: never again, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated;reason=noresource: never again, new dialog, dialog of alice@pbx over UDP; tells nothing
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking: again in 30 s, same dialog, dialog of alice@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed: as planned, same dialog, dialog of alice@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent: again in 30 s, same dialog, dialog of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking: again in 0 s, new dialog, dialog of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed: as planned, same dialog, dialog of alice@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent: again in 30 s, same dialog, dialog of alice@pbx over UDP; tells nothing
+
+parking list
+  no answer [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no answer [running]: again in 30 s, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no time granted: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  403: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  404: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  405: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  408 [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  408 [running]: again in 30 s, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  415: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  423: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  480: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  481 [new]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  481 [running, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over UDP; tells nothing
+  489: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  500: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  501: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  503: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  603: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  604: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  terminated: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  terminated;reason=deactivated: again in 0 s, new dialog, dialog of list parking@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, dialog of list parking@pbx over UDP; tells nothing
+  terminated;reason=rejected: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  terminated;reason=noresource: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Checking [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking [running]: again in 30 s, same dialog, dialog of list parking@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Checking [running]: again in 0 s, new dialog, dialog of list parking@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over UDP; tells nothing
+  no list in the answer: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+
+parking list over TCP
+  no answer [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no answer [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no time granted: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  403: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  404: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  405: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  408 [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  408 [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  415: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  423 [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  423 [running]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  480 [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  480 [running]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  481 [new]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  481 [running, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  489: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  500 [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  500 [running]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  501: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  503 [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  503 [running]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  603: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  604: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  terminated: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=deactivated: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  terminated;reason=rejected: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=noresource: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Checking [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Checking [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Checking [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a refresh, line Checking [running]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [new, lapsed]: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a refresh, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Silent [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+  no NOTIFY after a refresh, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no list in the answer: again in 3600 s, new dialog, dialog of list parking@pbx over UDP; tells Parking unavailable
+
+parking list of a TCP line
+  no answer [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no answer [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no time granted: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  403: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  404: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  405: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  408 [new, lapsed]: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  408 [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  415: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  423: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  480: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  481 [new]: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  481 [running, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  489: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  500: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  501: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  503: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  603: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  604: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated: again in 30 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=deactivated: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  terminated;reason=rejected: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=noresource: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Checking [new, lapsed]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells Parking unavailable, line Silent
+  no NOTIFY after a first SUBSCRIBE, line Checking [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [new, lapsed]: as planned, same dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [new, lapsed]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a first SUBSCRIBE, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Checking [new, lapsed]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a refresh, line Checking [running]: again in 0 s, new dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [new, lapsed]: as planned, same dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a refresh, line Confirmed [running]: as planned, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Silent [new, lapsed]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+  no NOTIFY after a refresh, line Silent [running]: again in 30 s, same dialog, dialog of list parking@pbx over TCP; tells nothing
+  no list in the answer: again in 3600 s, new dialog, dialog of list parking@pbx over TCP; tells Parking unavailable
+
+list of who can be reached
+  no answer [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no answer [running]: again in 30 s, same dialog, presence of list blf@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, presence of list blf@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no time granted: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  403: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  404: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  405: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  408 [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  408 [running]: again in 30 s, same dialog, presence of list blf@pbx over UDP; tells nothing
+  415: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  423: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  480: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  481 [new]: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  481 [running, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over UDP; tells nothing
+  489: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  500: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  501: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  503: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  603: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  604: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  terminated: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  terminated;reason=deactivated: again in 0 s, new dialog, presence of list blf@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, presence of list blf@pbx over UDP; tells nothing
+  terminated;reason=rejected: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  terminated;reason=noresource: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  no NOTIFY after a first SUBSCRIBE, line Checking [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking [running]: again in 30 s, same dialog, presence of list blf@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [running]: as planned, same dialog, presence of list blf@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [running]: again in 30 s, same dialog, presence of list blf@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Checking [running]: again in 0 s, new dialog, presence of list blf@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [running]: as planned, same dialog, presence of list blf@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent [new, lapsed]: again in 0 s, new dialog, presence of list blf@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Silent [running]: again in 30 s, same dialog, presence of list blf@pbx over UDP; tells nothing
+  no list in the answer: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+
+the same under its other name
+  no answer [new, lapsed]: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  no answer [running]: again in 30 s, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  423, wants an hour: again in 0 s, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  503, retry after 7 s: again in 7 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  no time granted: again in 30 s, new dialog, presence of list blf-presence@pbx over UDP; tells Extensions without presence
+  403: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  404: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  405: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  408 [new, lapsed]: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  408 [running]: again in 30 s, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  415: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  423: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  480: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  481 [new]: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  481 [running, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  489: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  500: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  501: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  503: again in 30 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  603: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  604: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence
+  terminated: again in 30 s, new dialog, presence of list blf-presence@pbx over UDP; tells Extensions without presence
+  terminated;reason=deactivated: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  terminated;reason=timeout: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  terminated;reason=rejected: again in 3600 s, new dialog, presence of list blf-presence@pbx over UDP; tells Extensions without presence
+  terminated;reason=noresource: again in 3600 s, new dialog, presence of list blf-presence@pbx over UDP; tells Extensions without presence
+  terminated;reason=giveup;retry-after=7: again in 7 s, new dialog, presence of list blf-presence@pbx over UDP; tells Extensions without presence
+  no NOTIFY after a first SUBSCRIBE, line Checking [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Checking [running]: again in 30 s, same dialog, presence of list blf-presence@pbx over UDP; tells line Silent
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Confirmed [running]: as planned, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a first SUBSCRIBE, line Silent [running]: again in 30 s, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Checking [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Checking [running]: again in 0 s, new dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Confirmed [running]: as planned, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no NOTIFY after a refresh, line Silent [new, lapsed]: again in 0 s, new dialog, presence of list blf-presence@pbx over TCP; tells nothing
+  no NOTIFY after a refresh, line Silent [running]: again in 30 s, same dialog, presence of list blf-presence@pbx over UDP; tells nothing
+  no list in the answer: again in 3600 s, new dialog, presence of list blf@pbx over UDP; tells Extensions without presence

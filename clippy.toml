@@ -1,0 +1,5 @@
+# A longer function does more than one thing: split it.
+too-many-lines-threshold = 100
+# A test may stop at the first surprise; the application may not.
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true

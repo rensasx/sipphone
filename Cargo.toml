@@ -1,0 +1,77 @@
+[workspace]
+members = ["crates/sip-core", "crates/app-core", "crates/desktop-ui", "crates/arch-test"]
+exclude = ["vendor"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time"] }
+tracing = "0.1"
+uuid = { version = "1.30.0", features = ["serde", "v7"] }
+
+# WORKAROUND(dimpl 0.10.0): RSA certificates. Why, and what to delete when: `identity.rs`.
+[patch.crates-io]
+dimpl = { path = "vendor/dimpl" }
+
+# Signal processing runs every 20 ms of a call, and an RSA key holds a call up while it is made;
+# unoptimized both are too slow even for `cargo run`.
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+
+[profile.dev.package.crypto-primes]
+opt-level = 3
+
+[profile.dev.package.easyfft]
+opt-level = 3
+
+[profile.dev.package.nnnoiseless]
+opt-level = 3
+
+[profile.dev.package.realfft]
+opt-level = 3
+
+[profile.dev.package.ropus]
+opt-level = 3
+
+[profile.dev.package.rustfft]
+opt-level = 3
+
+[profile.dev.package.sonora]
+opt-level = 3
+
+[profile.dev.package.sonora-aec3]
+opt-level = 3
+
+[profile.dev.package.sonora-agc2]
+opt-level = 3
+
+[profile.dev.package.sonora-common-audio]
+opt-level = 3
+
+[profile.dev.package.sonora-fft]
+opt-level = 3
+
+[profile.dev.package.sonora-simd]
+opt-level = 3
+
+[profile.dev.package.wide]
+opt-level = 3
+
+# Smaller packages. Panics still unwind: the engine reports its end while it is dropped.
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
+[workspace.lints.clippy]
+await_holding_lock = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+too_many_lines = "deny"
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "deny"

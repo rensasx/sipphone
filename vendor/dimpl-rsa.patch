@@ -1,0 +1,1230 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 450fd48..8c9de1c 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -23,7 +23,7 @@ aws-lc-rs = ["dep:aws-lc-rs", "dep:ccm", "dep:aes", "_crypto-common"]
+ rust-crypto = [
+             "dep:aes-gcm", "dep:chacha20poly1305", "dep:chacha20", "dep:p256",
+             "dep:p384", "dep:x25519-dalek", "dep:sha2", "dep:hmac", "dep:hkdf",
+-            "dep:ecdsa", "dep:ml-kem",
++            "dep:ecdsa", "dep:ml-kem", "dep:rsa",
+             "dep:ccm", "dep:aes",
+             "_crypto-common"
+ ]
+@@ -70,17 +70,7 @@ ccm = { version = "0.6", default-features = false, optional = true }
+ aes = { version = "0.9", optional = true }
+ x25519-dalek = { version = "3", optional = true, features = ["getrandom", "static_secrets"] }
+ ml-kem = { version = "0.3.4", optional = true, features = ["getrandom", "zeroize"] }
++rsa = { version = "0.10", features = ["pkcs1v15"], optional = true }
+ 
+ # certificate generation
+ rcgen = { version = "0.14.7", default-features = false, optional = true }
+-
+-[dev-dependencies]
+-openssl = { version = "0.10.80", features = ["vendored"] }
+-libc = "0.2"
+-env_logger = "0.11.9"
+-x509-parser = "0.18"
+-bytes = "1"
+-
+-# wolfssl doesn't build on Windows
+-[target.'cfg(not(windows))'.dev-dependencies]
+-wolfssl = "8.1.0"
+diff --git a/src/auto.rs b/src/auto.rs
+index 228a5fe..eccf6f9 100644
+--- a/src/auto.rs
++++ b/src/auto.rs
+@@ -31,11 +31,11 @@ use arrayvec::ArrayVec;
+ use crate::buffer::Buf;
+ use crate::crypto::ActiveKeyExchange;
+ use crate::dtls12::message::Cookie;
++use crate::dtls12::message::SignatureAlgorithmsExtension;
+ use crate::dtls12::message::SupportedGroupsExtension as Dtls12SupportedGroups;
+ use crate::dtls13::message::KeyShareClientHello;
+ use crate::dtls13::message::KeyShareEntry;
+ use crate::dtls13::message::Random;
+-use crate::dtls13::message::SignatureAlgorithmsExtension;
+ use crate::dtls13::message::SupportedGroupsExtension;
+ use crate::dtls13::message::UseSrtpExtension;
+ use crate::dtls13::message::{Extension, ExtensionType};
+diff --git a/src/crypto/aws_lc_rs/cipher_suite.rs b/src/crypto/aws_lc_rs/cipher_suite.rs
+index cf5567a..eb9520b 100644
+--- a/src/crypto/aws_lc_rs/cipher_suite.rs
++++ b/src/crypto/aws_lc_rs/cipher_suite.rs
+@@ -163,13 +163,13 @@ impl Cipher for ChaCha20Poly1305Cipher {
+     }
+ }
+ 
+-/// TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 cipher suite.
++/// DTLS 1.2 AES-128-GCM/SHA-256 cipher suites.
+ #[derive(Debug)]
+-struct Aes128GcmSha256;
++struct Aes128GcmSha256(Dtls12CipherSuite);
+ 
+ impl SupportedDtls12CipherSuite for Aes128GcmSha256 {
+     fn suite(&self) -> Dtls12CipherSuite {
+-        Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
++        self.0
+     }
+ 
+     fn hash_algorithm(&self) -> HashAlgorithm {
+@@ -193,13 +193,13 @@ impl SupportedDtls12CipherSuite for Aes128GcmSha256 {
+     }
+ }
+ 
+-/// TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 cipher suite.
++/// DTLS 1.2 AES-256-GCM/SHA-384 cipher suites.
+ #[derive(Debug)]
+-struct Aes256GcmSha384;
++struct Aes256GcmSha384(Dtls12CipherSuite);
+ 
+ impl SupportedDtls12CipherSuite for Aes256GcmSha384 {
+     fn suite(&self) -> Dtls12CipherSuite {
+-        Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++        self.0
+     }
+ 
+     fn hash_algorithm(&self) -> HashAlgorithm {
+@@ -316,8 +316,14 @@ impl SupportedDtls12CipherSuite for EcdhePskChaCha20Poly1305Sha256 {
+ }
+ 
+ /// Static instances of supported DTLS 1.2 cipher suites.
+-static AES_128_GCM_SHA256: Aes128GcmSha256 = Aes128GcmSha256;
+-static AES_256_GCM_SHA384: Aes256GcmSha384 = Aes256GcmSha384;
++static AES_128_GCM_SHA256: Aes128GcmSha256 =
++    Aes128GcmSha256(Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256);
++static AES_256_GCM_SHA384: Aes256GcmSha384 =
++    Aes256GcmSha384(Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384);
++static ECDHE_RSA_AES_128_GCM_SHA256: Aes128GcmSha256 =
++    Aes128GcmSha256(Dtls12CipherSuite::ECDHE_RSA_AES128_GCM_SHA256);
++static ECDHE_RSA_AES_256_GCM_SHA384: Aes256GcmSha384 =
++    Aes256GcmSha384(Dtls12CipherSuite::ECDHE_RSA_AES256_GCM_SHA384);
+ static CHACHA20_POLY1305_SHA256: ChaCha20Poly1305Sha256 = ChaCha20Poly1305Sha256;
+ static PSK_AES_128_CCM_8: PskAes128Ccm8 = PskAes128Ccm8;
+ static ECDHE_PSK_CHACHA20_POLY1305_SHA256: EcdhePskChaCha20Poly1305Sha256 =
+@@ -330,6 +336,8 @@ pub(super) static ALL_CIPHER_SUITES: &[&dyn SupportedDtls12CipherSuite] = &[
+     &CHACHA20_POLY1305_SHA256,
+     &ECDHE_PSK_CHACHA20_POLY1305_SHA256,
+     &PSK_AES_128_CCM_8,
++    &ECDHE_RSA_AES_256_GCM_SHA384,
++    &ECDHE_RSA_AES_128_GCM_SHA256,
+ ];
+ 
+ // ============================================================================
+diff --git a/src/crypto/aws_lc_rs/sign.rs b/src/crypto/aws_lc_rs/sign.rs
+index 710c6dd..b5f532c 100644
+--- a/src/crypto/aws_lc_rs/sign.rs
++++ b/src/crypto/aws_lc_rs/sign.rs
+@@ -8,6 +8,8 @@ use aws_lc_rs::signature::{ECDSA_P256_SHA256_ASN1, ECDSA_P256_SHA384_ASN1};
+ use aws_lc_rs::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, UnparsedPublicKey};
+ use aws_lc_rs::signature::{ECDSA_P384_SHA256_ASN1, ECDSA_P384_SHA384_ASN1};
+ use aws_lc_rs::signature::{EcdsaKeyPair, EcdsaSigningAlgorithm, EcdsaVerificationAlgorithm};
++use aws_lc_rs::signature::{RSA_PKCS1_2048_8192_SHA256, RSA_PKCS1_2048_8192_SHA384};
++use aws_lc_rs::signature::{RSA_PKCS1_SHA256, RSA_PKCS1_SHA384, RsaKeyPair};
+ use der::{Decode, Encode};
+ use spki::ObjectIdentifier;
+ use x509_cert::Certificate as X509Certificate;
+@@ -25,6 +27,58 @@ struct EcdsaSigningKey {
+     signing_algorithm: &'static EcdsaSigningAlgorithm,
+ }
+ 
++struct RsaSigningKey {
++    key_pair: RsaKeyPair,
++}
++
++impl SigningKey for RsaSigningKey {
++    fn sign(
++        &mut self,
++        data: &[u8],
++        hash_alg: HashAlgorithm,
++        out: &mut Buf,
++    ) -> Result<(), CryptoError> {
++        let algorithm = match hash_alg {
++            HashAlgorithm::SHA256 => &RSA_PKCS1_SHA256,
++            HashAlgorithm::SHA384 => &RSA_PKCS1_SHA384,
++            _ => {
++                return Err(CryptoError::UnsupportedSignaturePair {
++                    signature: SignatureAlgorithm::RSA,
++                    hash: hash_alg,
++                });
++            }
++        };
++        out.clear();
++        out.resize(self.key_pair.public_modulus_len(), 0);
++        self.key_pair
++            .sign(
++                algorithm,
++                &aws_lc_rs::rand::SystemRandom::new(),
++                data,
++                out.as_mut(),
++            )
++            .map_err(|_| CryptoError::OperationFailed(CryptoOperation::Sign))
++    }
++
++    fn algorithm(&self) -> SignatureAlgorithm {
++        SignatureAlgorithm::RSA
++    }
++
++    fn hash_algorithm(&self) -> HashAlgorithm {
++        HashAlgorithm::SHA256
++    }
++
++    fn supported_hash_algorithms(&self) -> &[HashAlgorithm] {
++        &[HashAlgorithm::SHA256, HashAlgorithm::SHA384]
++    }
++}
++
++impl std::fmt::Debug for RsaSigningKey {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("RsaSigningKey").finish_non_exhaustive()
++    }
++}
++
+ impl std::fmt::Debug for EcdsaSigningKey {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+         f.debug_struct("EcdsaSigningKey")
+@@ -109,6 +163,11 @@ impl KeyProvider for AwsLcKeyProvider {
+     }
+ 
+     fn load_private_key(&self, key_der: &[u8]) -> Result<Box<dyn SigningKey>, CryptoError> {
++        if let Ok(key_pair) =
++            RsaKeyPair::from_pkcs8(key_der).or_else(|_| RsaKeyPair::from_der(key_der))
++        {
++            return Ok(Box::new(RsaSigningKey { key_pair }));
++        }
+         // Try PKCS#8 DER format first (most common)
+         if let Ok(key_pair) = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, key_der) {
+             return Ok(Box::new(EcdsaSigningKey {
+@@ -213,7 +272,7 @@ impl SignatureVerifier for AwsLcSignatureVerifier {
+         hash_alg: HashAlgorithm,
+         sig_alg: SignatureAlgorithm,
+     ) -> Result<(), CryptoError> {
+-        if sig_alg != SignatureAlgorithm::ECDSA {
++        if sig_alg != SignatureAlgorithm::ECDSA && sig_alg != SignatureAlgorithm::RSA {
+             return Err(CryptoError::UnsupportedSignatureAlgorithm(sig_alg));
+         }
+ 
+@@ -221,6 +280,29 @@ impl SignatureVerifier for AwsLcSignatureVerifier {
+             X509Certificate::from_der(cert_der).map_err(|_| CryptoError::CertificateParseFailed)?;
+         let spki = cert.tbs_certificate().subject_public_key_info();
+ 
++        if sig_alg == SignatureAlgorithm::RSA {
++            if spki.algorithm.oid != ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.1") {
++                return Err(CryptoError::UnsupportedPublicKeyAlgorithm);
++            }
++            let algorithm = match hash_alg {
++                HashAlgorithm::SHA256 => &RSA_PKCS1_2048_8192_SHA256,
++                HashAlgorithm::SHA384 => &RSA_PKCS1_2048_8192_SHA384,
++                _ => {
++                    return Err(CryptoError::UnsupportedSignaturePair {
++                        signature: sig_alg,
++                        hash: hash_alg,
++                    });
++                }
++            };
++            let key = spki
++                .subject_public_key
++                .as_bytes()
++                .ok_or(CryptoError::InvalidSubjectPublicKey)?;
++            return UnparsedPublicKey::new(algorithm, key)
++                .verify(data, signature)
++                .map_err(|_| CryptoError::OperationFailed(CryptoOperation::VerifySignature));
++        }
++
+         const OID_EC_PUBLIC_KEY: ObjectIdentifier =
+             ObjectIdentifier::new_unwrap("1.2.840.10045.2.1");
+ 
+diff --git a/src/crypto/provider.rs b/src/crypto/provider.rs
+index 6265993..13bc6ed 100644
+--- a/src/crypto/provider.rs
++++ b/src/crypto/provider.rs
+@@ -131,9 +131,11 @@
+ //!
+ //! For DTLS 1.2, implementations must support:
+ //!
+-//! - **Cipher suites**: ECDHE_ECDSA with AES-128-GCM, AES-256-GCM, or CHACHA20_POLY1305
++//! - **Cipher suites**: ECDHE_ECDSA with AES-128-GCM, AES-256-GCM, or CHACHA20_POLY1305;
++//!   ECDHE_RSA with AES-128-GCM or AES-256-GCM (DTLS 1.2)
+ //! - **Key exchange**: ECDHE with X25519, P-256, or P-384 curves
+-//! - **Signatures**: ECDSA with P-256/SHA-256 or P-384/SHA-384
++//! - **Signatures**: ECDSA with P-256/SHA-256 or P-384/SHA-384;
++//!   RSA PKCS#1 v1.5 with SHA-256 or SHA-384 (DTLS 1.2)
+ //! - **Hash**: SHA-256 and SHA-384
+ //! - **HMAC**: HMAC-SHA256 and HMAC-SHA384 (used for PRF, HKDF, and cookies)
+ //!
+diff --git a/src/crypto/rust_crypto/cipher_suite.rs b/src/crypto/rust_crypto/cipher_suite.rs
+index 9ce4ccc..a592ced 100644
+--- a/src/crypto/rust_crypto/cipher_suite.rs
++++ b/src/crypto/rust_crypto/cipher_suite.rs
+@@ -182,13 +182,13 @@ impl Cipher for ChaCha20Poly1305Cipher {
+     }
+ }
+ 
+-/// TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 cipher suite.
++/// DTLS 1.2 AES-128-GCM/SHA-256 cipher suites.
+ #[derive(Debug)]
+-struct Aes128GcmSha256;
++struct Aes128GcmSha256(Dtls12CipherSuite);
+ 
+ impl SupportedDtls12CipherSuite for Aes128GcmSha256 {
+     fn suite(&self) -> Dtls12CipherSuite {
+-        Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
++        self.0
+     }
+ 
+     fn hash_algorithm(&self) -> HashAlgorithm {
+@@ -212,13 +212,13 @@ impl SupportedDtls12CipherSuite for Aes128GcmSha256 {
+     }
+ }
+ 
+-/// TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 cipher suite.
++/// DTLS 1.2 AES-256-GCM/SHA-384 cipher suites.
+ #[derive(Debug)]
+-struct Aes256GcmSha384;
++struct Aes256GcmSha384(Dtls12CipherSuite);
+ 
+ impl SupportedDtls12CipherSuite for Aes256GcmSha384 {
+     fn suite(&self) -> Dtls12CipherSuite {
+-        Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++        self.0
+     }
+ 
+     fn hash_algorithm(&self) -> HashAlgorithm {
+@@ -335,8 +335,14 @@ impl SupportedDtls12CipherSuite for EcdhePskChaCha20Poly1305Sha256 {
+ }
+ 
+ /// Static instances of supported DTLS 1.2 cipher suites.
+-static AES_128_GCM_SHA256: Aes128GcmSha256 = Aes128GcmSha256;
+-static AES_256_GCM_SHA384: Aes256GcmSha384 = Aes256GcmSha384;
++static AES_128_GCM_SHA256: Aes128GcmSha256 =
++    Aes128GcmSha256(Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256);
++static AES_256_GCM_SHA384: Aes256GcmSha384 =
++    Aes256GcmSha384(Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384);
++static ECDHE_RSA_AES_128_GCM_SHA256: Aes128GcmSha256 =
++    Aes128GcmSha256(Dtls12CipherSuite::ECDHE_RSA_AES128_GCM_SHA256);
++static ECDHE_RSA_AES_256_GCM_SHA384: Aes256GcmSha384 =
++    Aes256GcmSha384(Dtls12CipherSuite::ECDHE_RSA_AES256_GCM_SHA384);
+ static CHACHA20_POLY1305_SHA256: ChaCha20Poly1305Sha256 = ChaCha20Poly1305Sha256;
+ static PSK_AES_128_CCM_8: PskAes128Ccm8 = PskAes128Ccm8;
+ static ECDHE_PSK_CHACHA20_POLY1305_SHA256: EcdhePskChaCha20Poly1305Sha256 =
+@@ -349,6 +355,8 @@ pub(super) static ALL_CIPHER_SUITES: &[&dyn SupportedDtls12CipherSuite] = &[
+     &CHACHA20_POLY1305_SHA256,
+     &ECDHE_PSK_CHACHA20_POLY1305_SHA256,
+     &PSK_AES_128_CCM_8,
++    &ECDHE_RSA_AES_256_GCM_SHA384,
++    &ECDHE_RSA_AES_128_GCM_SHA256,
+ ];
+ 
+ // ============================================================================
+diff --git a/src/crypto/rust_crypto/sign.rs b/src/crypto/rust_crypto/sign.rs
+index f033775..3a99142 100644
+--- a/src/crypto/rust_crypto/sign.rs
++++ b/src/crypto/rust_crypto/sign.rs
+@@ -8,6 +8,8 @@ use p256::NistP256;
+ use p384::NistP384;
+ use p384::elliptic_curve::Generate;
+ use pkcs8::{DecodePrivateKey, EncodePrivateKey};
++use rsa::pkcs1::{DecodeRsaPrivateKey, DecodeRsaPublicKey};
++use rsa::traits::PublicKeyParts;
+ use spki::ObjectIdentifier;
+ use x509_cert::Certificate as X509Certificate;
+ 
+@@ -25,6 +27,52 @@ enum EcdsaSigningKey {
+     P384(SigningKey<NistP384>),
+ }
+ 
++struct RsaSigningKey {
++    key: rsa::PrivateKey,
++}
++
++impl SigningKeyTrait for RsaSigningKey {
++    fn sign(
++        &mut self,
++        data: &[u8],
++        hash_alg: HashAlgorithm,
++        out: &mut Buf,
++    ) -> Result<(), CryptoError> {
++        let signature = match hash_alg {
++            HashAlgorithm::SHA256 => self.key.pkcs1v15_sign::<sha2::Sha256>(data),
++            HashAlgorithm::SHA384 => self.key.pkcs1v15_sign::<sha2::Sha384>(data),
++            _ => {
++                return Err(CryptoError::UnsupportedSignaturePair {
++                    signature: SignatureAlgorithm::RSA,
++                    hash: hash_alg,
++                });
++            }
++        }
++        .map_err(|_| CryptoError::OperationFailed(CryptoOperation::Sign))?;
++        out.clear();
++        out.extend_from_slice(&signature);
++        Ok(())
++    }
++
++    fn algorithm(&self) -> SignatureAlgorithm {
++        SignatureAlgorithm::RSA
++    }
++
++    fn hash_algorithm(&self) -> HashAlgorithm {
++        HashAlgorithm::SHA256
++    }
++
++    fn supported_hash_algorithms(&self) -> &[HashAlgorithm] {
++        &[HashAlgorithm::SHA256, HashAlgorithm::SHA384]
++    }
++}
++
++impl std::fmt::Debug for RsaSigningKey {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("RsaSigningKey").finish_non_exhaustive()
++    }
++}
++
+ impl std::fmt::Debug for EcdsaSigningKey {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+         match self {
+@@ -141,6 +189,14 @@ impl KeyProvider for RustCryptoKeyProvider {
+     }
+ 
+     fn load_private_key(&self, key_der: &[u8]) -> Result<Box<dyn SigningKeyTrait>, CryptoError> {
++        if let Ok(key) = rsa::PrivateKey::from_pkcs8_der(key_der)
++            .or_else(|_| rsa::PrivateKey::from_pkcs1_der(key_der))
++        {
++            if !(2048..=8192).contains(&key.n().bit_width()) {
++                return Err(CryptoError::InvalidPrivateKey);
++            }
++            return Ok(Box::new(RsaSigningKey { key }));
++        }
+         // Try PKCS#8 DER format first (most common)
+         if let Ok(key) = SigningKey::<NistP256>::from_pkcs8_der(key_der) {
+             return Ok(Box::new(EcdsaSigningKey::P256(key)));
+@@ -231,7 +287,7 @@ impl SignatureVerifier for RustCryptoSignatureVerifier {
+         hash_alg: HashAlgorithm,
+         sig_alg: SignatureAlgorithm,
+     ) -> Result<(), CryptoError> {
+-        if sig_alg != SignatureAlgorithm::ECDSA {
++        if sig_alg != SignatureAlgorithm::ECDSA && sig_alg != SignatureAlgorithm::RSA {
+             return Err(CryptoError::UnsupportedSignatureAlgorithm(sig_alg));
+         }
+ 
+@@ -239,6 +295,32 @@ impl SignatureVerifier for RustCryptoSignatureVerifier {
+             X509Certificate::from_der(cert_der).map_err(|_| CryptoError::CertificateParseFailed)?;
+         let spki = cert.tbs_certificate().subject_public_key_info();
+ 
++        if sig_alg == SignatureAlgorithm::RSA {
++            if spki.algorithm.oid != ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.1") {
++                return Err(CryptoError::UnsupportedPublicKeyAlgorithm);
++            }
++            let bytes = spki
++                .subject_public_key
++                .as_bytes()
++                .ok_or(CryptoError::InvalidSubjectPublicKey)?;
++            let key = rsa::PublicKey::from_pkcs1_der(bytes)
++                .map_err(|_| CryptoError::InvalidSubjectPublicKey)?;
++            if !(2048..=8192).contains(&key.n().bit_width()) {
++                return Err(CryptoError::InvalidSubjectPublicKey);
++            }
++            return match hash_alg {
++                HashAlgorithm::SHA256 => key.pkcs1v15_verify::<sha2::Sha256>(data, signature),
++                HashAlgorithm::SHA384 => key.pkcs1v15_verify::<sha2::Sha384>(data, signature),
++                _ => {
++                    return Err(CryptoError::UnsupportedSignaturePair {
++                        signature: sig_alg,
++                        hash: hash_alg,
++                    });
++                }
++            }
++            .map_err(|_| CryptoError::OperationFailed(CryptoOperation::VerifySignature));
++        }
++
+         const OID_EC_PUBLIC_KEY: ObjectIdentifier =
+             ObjectIdentifier::new_unwrap("1.2.840.10045.2.1");
+ 
+diff --git a/src/crypto/validation/mod.rs b/src/crypto/validation/mod.rs
+index c23f63d..1601114 100644
+--- a/src/crypto/validation/mod.rs
++++ b/src/crypto/validation/mod.rs
+@@ -21,6 +21,8 @@ impl CryptoProvider {
+     /// - `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+     /// - `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+     /// - `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
++    /// - `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
++    /// - `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+     pub fn supported_cipher_suites(
+         &self,
+     ) -> impl Iterator<Item = &'static dyn SupportedDtls12CipherSuite> {
+@@ -220,6 +222,16 @@ impl CryptoProvider {
+             };
+ 
+             let (cert_der, signature, test_data) = match (hash_alg, sig_alg) {
++                (HashAlgorithm::SHA256, SignatureAlgorithm::RSA) => (
++                    VALIDATION_RSA_CERT,
++                    VALIDATION_RSA_SHA256_SIG,
++                    VALIDATION_TEST_DATA,
++                ),
++                (HashAlgorithm::SHA384, SignatureAlgorithm::RSA) => (
++                    VALIDATION_RSA_CERT,
++                    VALIDATION_RSA_SHA384_SIG,
++                    VALIDATION_TEST_DATA,
++                ),
+                 (HashAlgorithm::SHA256, SignatureAlgorithm::ECDSA) => (
+                     VALIDATION_P256_CERT,
+                     VALIDATION_P256_SHA256_SIG,
+@@ -517,6 +529,9 @@ const VALIDATION_P256_CERT: &[u8] = include_bytes!("p256_cert.der");
+ const VALIDATION_P256_SHA256_SIG: &[u8] = include_bytes!("p256_sha256_sig.der");
+ const VALIDATION_P384_CERT: &[u8] = include_bytes!("p384_cert.der");
+ const VALIDATION_P384_SHA384_SIG: &[u8] = include_bytes!("p384_sha384_sig.der");
++const VALIDATION_RSA_CERT: &[u8] = include_bytes!("rsa_cert.der");
++const VALIDATION_RSA_SHA256_SIG: &[u8] = include_bytes!("rsa_sha256_sig.bin");
++const VALIDATION_RSA_SHA384_SIG: &[u8] = include_bytes!("rsa_sha384_sig.bin");
+ 
+ // AEAD test vectors for DTLS 1.3 cipher suites
+ struct AeadTestVector {
+@@ -711,9 +726,9 @@ mod tests_aws_lc_rs {
+     fn test_default_provider_has_cipher_suites() {
+         let provider = aws_lc_rs::default_provider();
+         let count = provider.supported_cipher_suites().count();
+-        // ECDHE: AES-128, AES-256, ChaCha20
++        // ECDHE-ECDSA: AES-128, AES-256, ChaCha20; ECDHE-RSA: AES-128, AES-256.
+         // PSK: CCM-8, ECDHE_PSK: ChaCha20
+-        assert_eq!(count, 5);
++        assert_eq!(count, 7);
+     }
+ 
+     #[test]
+@@ -761,9 +776,9 @@ mod tests_rust_crypto {
+     fn test_default_provider_has_cipher_suites() {
+         let provider = rust_crypto::default_provider();
+         let count = provider.supported_cipher_suites().count();
+-        // ECDHE: AES-128, AES-256, ChaCha20
++        // ECDHE-ECDSA: AES-128, AES-256, ChaCha20; ECDHE-RSA: AES-128, AES-256.
+         // PSK: CCM-8, ECDHE_PSK: ChaCha20
+-        assert_eq!(count, 5);
++        assert_eq!(count, 7);
+     }
+ 
+     #[test]
+diff --git b/src/crypto/validation/rsa_cert.der b/src/crypto/validation/rsa_cert.der
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9cb2e6ac1629d972b638bd65ba1a405310fcd72
+GIT binary patch
+literal 764
+zcmXqLV)|jw#Q0zVGZP~dlZamM`j=+A`yNIySA_aJjef`){{N8yFB_*;n@8JsUPeZ4
+zRt5uULrDX1Hs(+kW*&i*%-n(;g|ft)%#_5E%=|n91#w;@GeaXI3qwm&Gb6Jo34S9(
+zkbr>+Q~<yBCPpP>>lj%Xn41{+8GtV2VrpV!WZ30av3{?#p&Uckp_i)~-yVLdAGc!T
+z&iV0Ao*$Y&GmUA>7qb=5C+j;WybrdK4?kD^PsCc=^oPPqbIo`B7auN8HnCY56uPo|
+z`e$$Bt74!2{^Xxr&Go~gE5r6n;iH?kbKhF{Cilx__a1quv*N$Pzs(n)ehG9IwDIh{
+zHDmRHr`gN@WN|J()sg+NeUtA3qjfUj&l>g!@*R=hUd^L%)Z?6lT>X2G{hM8#AMIph
+zJn=_RjOoiJt?uKSi)BCeD@e6Er5Y+LoRr)@bFGbk!zcH5Q{r583|knlzOaf~G;7QA
+zMZt24{FPq5H{=aAyxOxpE4U|aPT-XGzcIR-JimW)oqBvWrw%(e6Eh<N<6<KN0|QxL
+z49N1ah_Q&gc{Nq=&x$5q{jAkp0ZtY+3X4wtH{b_J3o|nQXJIv922#kO3XDWxs4_B?
+z^t?Wlnz7FN%M%ydm7jWpVvRP<wY~V`SV*YQZSE;&Cs@w<>rh+M;@dv)PxJqEi)L&K
+zHal3oRp$AM6yD70+Pnwz)Vixec;shRJJv)@z1Z?#M`_TC7c*3y+cj7HSNd_<@~7jv
+z^ciw}!ey;T%)S(b-&hnO`;`0E`v&E0agv5lTWVK*y`uCe_K)VoHSWCjTh{PZ>clur
+z_t}(w-@Vg+tATI&mos0Jzlkju*t|#n@zO{6Atf6<EmaMQ&R6ctn0{owd&TwW;HjOv
+za~=q!9+%m6?VZdo_M3dGuE;lZEdS{&d8FW6%_&|#u4Vk$p=bUrT{3B2?{SU&kqr}?
+O4Y<1Bxqq~3nG67{?Lw*m
+
+literal 0
+HcmV?d00001
+
+diff --git b/src/crypto/validation/rsa_sha256_sig.bin b/src/crypto/validation/rsa_sha256_sig.bin
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e865009776cce18575171836ac7a86ae0cc88aa
+GIT binary patch
+literal 256
+zcmV+b0ssD|Lp_s+N2xX^br!!CnO-kBdc198J8tO3I6%V?EE@^(u$HAnrGbLSK;Xh-
+zQ@TKp$STFvIIC~xfbf3DGoEaPiT+S<^bA{vkq6!v^yKOsFt>*bcXE{ZbIU|#=>vBr
+zq;<S%A9TW5C0ray_3dvEKAHv8Qc^5Lw?}YvOlZ?)?)HI_APL4>j%eTir&na4dXjaf
+zpYk&$wjZr?HRW>Sdk*Js92NX8vvmF5oJXhk1(%?udJT_%@rGgq>@^*z%{tN7zY8i7
+zX7J5FAO(Lxrp%Oh@^+=IQ>Uzu23S|Oq!tl{5a6EvED<1UcUV-MZVI;(<X>x4jM9m}
+GUewPKWqgzX
+
+literal 0
+HcmV?d00001
+
+diff --git b/src/crypto/validation/rsa_sha384_sig.bin b/src/crypto/validation/rsa_sha384_sig.bin
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffd5888ec34f75c49b2eba9ea131ca76dbf74986
+GIT binary patch
+literal 256
+zcmV+b0ssCt&lD^%J786tZ;1MaUF}x#9#)UEQ0U=rY3miU>&>6cKyj+k2|aPYP!kiu
+zOt3J`cw^7vfdANEf$7*bAAeugNHD?(BW+^Y#$zHqYBJc=lmnN8J_34s)Bt7kty3j*
+z@EB6y4neqsc)XhI8o!eOP)8zw1+IY8U9>g{k@;oH7O_4yo;ghzJLun@y=_2GGO*oR
+z+xGv;%Y=|-l%~UUYZtrVn1&K2WrXM8t2BmH_#ftr+_K>Vf&h{cBQ#X;e<4NUm0dO=
+zO&I$R@D1?V58g;<rK6lhOuy}1-c(`|+b5kt=}MRRlyu5R|6YOGE#>3YeZ{8GkYUS)
+Gg@@a0QGuBN
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/dtls12/client.rs b/src/dtls12/client.rs
+index 812dd12..103ecfb 100644
+--- a/src/dtls12/client.rs
++++ b/src/dtls12/client.rs
+@@ -24,7 +24,9 @@ use crate::crypto::SrtpProfile;
+ use crate::dtls12::Server;
+ use crate::dtls12::context::AuthMode;
+ use crate::dtls12::engine::Engine;
+-use crate::dtls12::message::{Body, CipherSuiteVec, ClientHello, ClientKeyExchange};
++use crate::dtls12::message::{
++    Body, CipherSuiteVec, ClientCertificateType, ClientHello, ClientKeyExchange,
++};
+ use crate::dtls12::message::{ClientEcdhePskKeys, ClientPskKeys, ServerKeyExchangeParams};
+ use crate::dtls12::message::{CompressionMethod, ContentType, Cookie, CurveType};
+ use crate::dtls12::message::{DigitallySigned, Dtls12CipherSuite};
+@@ -70,8 +72,8 @@ pub struct Client {
+     /// Buffer for defragmenting handshakes
+     defragment_buffer: Buf,
+ 
+-    /// Whether we requested a CertificateVerify
+-    certificate_verify: bool,
++    /// Signature selected for the requested CertificateVerify.
++    certificate_verify: Option<SignatureAndHashAlgorithm>,
+ 
+     /// Captured session hash for Extended Master Secret (RFC 7627)
+     /// This is captured after ServerHelloDone to include the correct handshake messages
+@@ -112,7 +114,7 @@ impl Client {
+             server_random: None,
+             server_certificates: Vec::with_capacity(3),
+             defragment_buffer,
+-            certificate_verify: false,
++            certificate_verify: None,
+             captured_session_hash: None,
+             last_now: now,
+             local_events: VecDeque::new(),
+@@ -171,7 +173,7 @@ impl Client {
+             server_random: None,
+             server_certificates: Vec::with_capacity(3),
+             defragment_buffer,
+-            certificate_verify: false,
++            certificate_verify: None,
+             captured_session_hash: None,
+             last_now: now,
+             local_events: VecDeque::new(),
+@@ -503,7 +505,7 @@ impl State {
+         let is_compatible = client
+             .engine
+             .crypto_context()
+-            .is_cipher_suite_compatible(cs);
++            .is_client_cipher_suite_compatible(cs);
+ 
+         if !is_compatible {
+             return Err(Error::SecurityError(
+@@ -895,29 +897,31 @@ impl State {
+             unreachable!()
+         };
+ 
+-        // Check that the hash algorithm that is default fo the PrivateKey in use
+-        // is one of the supported by the CertificateRequest
+         // unwrap: CertificateRequest only received for certificate-based suites
+-        let hash_algorithm = client
+-            .engine
+-            .crypto_context()
+-            .private_key_default_hash_algorithm()
+-            .unwrap();
+-
+-        if !cr.supports_hash_algorithm(hash_algorithm) {
+-            return Err(Error::CertificateError(
+-                crate::CertificateError::UnsupportedHashAlgorithm(hash_algorithm),
+-            )
+-            .into());
+-        }
+-
+-        debug!(
+-            "Server supports CertificateVerify hash algorithm: {:?}",
+-            hash_algorithm
+-        );
++        let crypto = client.engine.crypto_context();
++        let signature = crypto.signature_algorithm().unwrap();
++        let certificate_type = if signature == crate::SignatureAlgorithm::RSA {
++            ClientCertificateType::RSA_SIGN
++        } else {
++            ClientCertificateType::ECDSA_SIGN
++        };
++        let algorithm = cr
++            .supported_signature_algorithms
++            .iter()
++            .find(|algorithm| {
++                algorithm.signature == signature
++                    && crypto
++                        .private_key_supported_hash_algorithms()
++                        .contains(&algorithm.hash)
++                    && cr.certificate_types.contains(&certificate_type)
++            })
++            .copied()
++            .ok_or(Error::CryptoError(
++                crate::CryptoError::SignatureAlgorithmNotOfferedByClient,
++            ))?;
+ 
+         debug!("Received CertificateRequest; enabling client authentication path");
+-        client.certificate_verify = true;
++        client.certificate_verify = Some(algorithm);
+ 
+         Ok(Self::AwaitServerHelloDone)
+     }
+@@ -960,7 +964,7 @@ impl State {
+             client.local_events.push_back(LocalEvent::PeerCert);
+         }
+ 
+-        if client.certificate_verify {
++        if client.certificate_verify.is_some() {
+             Ok(Self::SendCertificate)
+         } else {
+             Ok(Self::SendClientKeyExchange)
+@@ -985,7 +989,7 @@ impl State {
+         trace!("Sending ClientKeyExchange");
+ 
+         // Start/restart flight timer only if this flight did not start with Certificate
+-        if !client.certificate_verify {
++        if client.certificate_verify.is_none() {
+             client.engine.flight_begin(5);
+         }
+ 
+@@ -1009,7 +1013,7 @@ impl State {
+         client.engine.transcript_hash(suite_hash, &mut buf);
+         client.captured_session_hash = Some(buf);
+ 
+-        if client.certificate_verify {
++        if client.certificate_verify.is_some() {
+             Ok(Self::SendCertificateVerify)
+         } else {
+             Ok(Self::SendChangeCipherSpec)
+@@ -1018,12 +1022,15 @@ impl State {
+ 
+     fn send_certificate_verify(self, client: &mut Client) -> Result<Self, InternalError> {
+         debug!("Sending CertificateVerify");
++        // unwrap: this state is only entered after selecting a CertificateVerify algorithm.
++        let algorithm = client.certificate_verify.unwrap();
+ 
+         // Send the certificate verify message
+-        client.engine.create_handshake(
+-            MessageType::CertificateVerify,
+-            handshake_create_certificate_verify,
+-        )?;
++        client
++            .engine
++            .create_handshake(MessageType::CertificateVerify, |body, engine| {
++                handshake_create_certificate_verify(body, engine, algorithm)
++            })?;
+ 
+         Ok(Self::SendChangeCipherSpec)
+     }
+@@ -1326,12 +1333,16 @@ fn handshake_create_client_hello(
+ ) -> Result<(), Error> {
+     let client_version = ProtocolVersion::DTLS1_2;
+ 
+-    // Get cipher suites from config that are compatible with our key
++    // The client's certificate need not use the server's authentication algorithm.
+     let cipher_suites: CipherSuiteVec = engine
+         .config()
+         .dtls12_cipher_suites()
+         .map(|cs| cs.suite())
+-        .filter(|suite| engine.crypto_context().is_cipher_suite_compatible(*suite))
++        .filter(|suite| {
++            engine
++                .crypto_context()
++                .is_client_cipher_suite_compatible(*suite)
++        })
+         .take(Dtls12CipherSuite::supported().len())
+         .collect();
+ 
+@@ -1465,34 +1476,18 @@ fn resolve_psk(engine: &mut Engine) -> Result<Vec<u8>, Error> {
+     Ok(identity)
+ }
+ 
+-fn handshake_create_certificate_verify(body: &mut Buf, engine: &mut Engine) -> Result<(), Error> {
+-    // The hash algorithm to use is the default for the private key type, not
+-    // the one negotiated to use with the selected cipher suite. I.e.
+-    // if we negotiate ECDHE_ECDSA_AES256_GCM_SHA384, we are gogin to use
+-    // SHA384 for the signature of the main crypto, but not for CertificateVerify
+-    // where a private key using P256 curve means we use SHA256.
+-    // unwrap: CertificateVerify only sent for certificate-based suites
+-    let hash_alg = engine
+-        .crypto_context()
+-        .private_key_default_hash_algorithm()
+-        .unwrap();
+-    debug!("Using hash algorithm for signature: {:?}", hash_alg);
+-
+-    // Get the signature algorithm type
+-    // unwrap: CertificateVerify only sent for certificate-based suites
+-    let sig_alg = engine.crypto_context().signature_algorithm().unwrap();
+-    debug!("Using signature algorithm: {:?}", sig_alg);
+-
+-    // Create the signature algorithm
+-    let algorithm = SignatureAndHashAlgorithm::new(hash_alg, sig_alg);
+-
++fn handshake_create_certificate_verify(
++    body: &mut Buf,
++    engine: &mut Engine,
++    algorithm: SignatureAndHashAlgorithm,
++) -> Result<(), Error> {
+     let mut signature = engine.pop_buffer();
+ 
+     // Sign all handshake messages
+     let handshake_data = &engine.transcript;
+     engine
+         .crypto_context
+-        .sign_data(handshake_data, hash_alg, &mut signature)
++        .sign_data(handshake_data, algorithm.hash, &mut signature)
+         .map_err(Error::CryptoError)?;
+ 
+     debug!("Generated signature size: {} bytes", signature.len());
+diff --git a/src/dtls12/context.rs b/src/dtls12/context.rs
+index e013792..de1a9b4 100644
+--- a/src/dtls12/context.rs
++++ b/src/dtls12/context.rs
+@@ -73,7 +73,7 @@ pub struct CryptoContext {
+ 
+ /// Authentication mode for a DTLS 1.2 session.
+ pub enum AuthMode {
+-    /// Certificate-based authentication (ECDHE_ECDSA suites).
++    /// Certificate-based authentication (ECDHE_ECDSA or ECDHE_RSA suites).
+     Certificate {
+         /// DER-encoded certificate.
+         certificate: Vec<u8>,
+@@ -590,7 +590,7 @@ impl CryptoContext {
+         Some((CurveType::NamedCurve, ke.group()))
+     }
+ 
+-    /// Check if the client's private key is compatible with a given cipher suite.
++    /// Check whether the server's private key can authenticate this cipher suite.
+     pub fn is_cipher_suite_compatible(&self, cipher_suite: Dtls12CipherSuite) -> bool {
+         match (&self.auth, cipher_suite.signature_algorithm()) {
+             // Certificate-based suite needs a matching private key
+@@ -604,6 +604,14 @@ impl CryptoContext {
+         }
+     }
+ 
++    /// Client authentication is independent of the server's cipher suite signature.
++    pub fn is_client_cipher_suite_compatible(&self, cipher_suite: Dtls12CipherSuite) -> bool {
++        matches!(
++            (&self.auth, cipher_suite.signature_algorithm()),
++            (AuthMode::Certificate { .. }, Some(_)) | (AuthMode::Psk, None)
++        )
++    }
++
+     /// Get the client write IV if derived.
+     pub fn get_client_write_iv(&self) -> Option<Iv> {
+         self.client_write_iv
+diff --git a/src/dtls12/message/certificate_request.rs b/src/dtls12/message/certificate_request.rs
+index 6391d2c..fb9d9e0 100644
+--- a/src/dtls12/message/certificate_request.rs
++++ b/src/dtls12/message/certificate_request.rs
+@@ -104,13 +104,6 @@ impl CertificateRequest {
+             output.extend_from_slice(name_data);
+         }
+     }
+-
+-    /// Checks if the CertificateRequest supports a specific hash algorithm
+-    pub fn supports_hash_algorithm(&self, hash_algorithm: super::HashAlgorithm) -> bool {
+-        self.supported_signature_algorithms
+-            .iter()
+-            .any(|algo| algo.hash == hash_algorithm)
+-    }
+ }
+ 
+ #[cfg(test)]
+@@ -135,11 +128,11 @@ mod test {
+     ];
+ 
+     #[test]
+-    fn filters_unsupported_rsa_signature_algorithm() {
++    fn roundtrip_rsa_signature_algorithm() {
+         // Parse the message with base_offset 0
+         let (rest, parsed) = CertificateRequest::parse(MESSAGE, 0).unwrap();
+         assert!(rest.is_empty());
+-        assert_eq!(parsed.supported_signature_algorithms.len(), 1);
++        assert_eq!(parsed.supported_signature_algorithms.len(), 2);
+         assert_eq!(
+             parsed.supported_signature_algorithms[0],
+             SignatureAndHashAlgorithm::new(
+@@ -148,21 +141,9 @@ mod test {
+             )
+         );
+ 
+-        // Serialization must not re-advertise the filtered RSA algorithm.
+         let mut serialized = Buf::new();
+         parsed.serialize(MESSAGE, &mut serialized);
+-        let expected = [
+-            0x01, // Certificate types length (1 byte)
+-            0x40, // Certificate type: ECDSA_SIGN
+-            0x00, 0x02, // Signature algorithms length (2 bytes = 1 algorithm)
+-            0x04, 0x03, // SHA256/ECDSA
+-            0x00, 0x0C, // Certificate authorities length
+-            0x00, 0x04, // Distinguished name 1 length
+-            0x01, 0x02, 0x03, 0x04, // Distinguished name 1 data
+-            0x00, 0x04, // Distinguished name 2 length
+-            0x05, 0x06, 0x07, 0x08, // Distinguished name 2 data
+-        ];
+-        assert_eq!(&*serialized, expected);
++        assert_eq!(&*serialized, MESSAGE);
+     }
+ 
+     #[test]
+@@ -170,7 +151,7 @@ mod test {
+         // Message with unsupported certificate types and signature algorithms
+         let message_with_unsupported: &[u8] = &[
+             0x03, // Certificate types length (3 bytes)
+-            0x01, // RSA_SIGN (unsupported, filtered)
++            0x01, // RSA_SIGN (supported)
+             0x40, // ECDSA_SIGN (supported)
+             0x02, // DSS_SIGN (unsupported, filtered)
+             0x00, 0x06, // Signature algorithms length (6 bytes = 3 algorithms)
+@@ -184,9 +165,10 @@ mod test {
+         assert!(rest.is_empty());
+ 
+         // Only supported types should remain
+-        assert_eq!(parsed.certificate_types.len(), 1);
++        assert_eq!(parsed.certificate_types.len(), 2);
++        assert_eq!(parsed.certificate_types[0], ClientCertificateType::RSA_SIGN);
+         assert_eq!(
+-            parsed.certificate_types[0],
++            parsed.certificate_types[1],
+             ClientCertificateType::ECDSA_SIGN
+         );
+ 
+diff --git a/src/dtls12/message/extensions/signature_algorithms.rs b/src/dtls12/message/extensions/signature_algorithms.rs
+index 258bdd5..1e39a65 100644
+--- a/src/dtls12/message/extensions/signature_algorithms.rs
++++ b/src/dtls12/message/extensions/signature_algorithms.rs
+@@ -101,22 +101,18 @@ mod tests {
+ 
+         let (_, parsed) = SignatureAlgorithmsExtension::parse(&serialized).unwrap();
+ 
+-        assert_eq!(parsed.supported_signature_algorithms.len(), 1);
+-        assert_eq!(
+-            parsed.supported_signature_algorithms[0],
+-            SignatureAndHashAlgorithm::new(HashAlgorithm::SHA256, SignatureAlgorithm::ECDSA,)
+-        );
++        assert_eq!(parsed.supported_signature_algorithms, algorithms);
+     }
+ 
+     #[test]
+-    fn default_does_not_advertise_rsa() {
++    fn default_advertises_rsa() {
+         let extension = SignatureAlgorithmsExtension::default();
+ 
+         assert!(
+             extension
+                 .supported_signature_algorithms
+                 .iter()
+-                .all(|algorithm| algorithm.signature != SignatureAlgorithm::RSA)
++                .any(|algorithm| algorithm.signature == SignatureAlgorithm::RSA)
+         );
+     }
+ 
+diff --git a/src/dtls12/message/mod.rs b/src/dtls12/message/mod.rs
+index 1163cb5..54c7ef4 100644
+--- a/src/dtls12/message/mod.rs
++++ b/src/dtls12/message/mod.rs
+@@ -64,6 +64,10 @@ pub type CipherSuiteVec = ArrayVec<Dtls12CipherSuite, { Dtls12CipherSuite::suppo
+ pub struct Dtls12CipherSuite(u16);
+ 
+ impl Dtls12CipherSuite {
++    /// ECDHE with RSA authentication, AES-256-GCM, SHA-384.
++    pub const ECDHE_RSA_AES256_GCM_SHA384: Self = Self(0xC030);
++    /// ECDHE with RSA authentication, AES-128-GCM, SHA-256.
++    pub const ECDHE_RSA_AES128_GCM_SHA256: Self = Self(0xC02F);
+     /// ECDHE with ECDSA authentication, AES-256-GCM, SHA-384.
+     pub const ECDHE_ECDSA_AES256_GCM_SHA384: Self = Self(0xC02C);
+     /// ECDHE with ECDSA authentication, AES-128-GCM, SHA-256.
+@@ -90,6 +94,8 @@ impl Dtls12CipherSuite {
+         !matches!(
+             *self,
+             Self::ECDHE_ECDSA_AES256_GCM_SHA384
++                | Self::ECDHE_RSA_AES256_GCM_SHA384
++                | Self::ECDHE_RSA_AES128_GCM_SHA256
+                 | Self::ECDHE_ECDSA_AES128_GCM_SHA256
+                 | Self::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256
+                 | Self::PSK_AES128_CCM_8
+@@ -107,7 +113,9 @@ impl Dtls12CipherSuite {
+     pub fn verify_data_length(&self) -> usize {
+         match *self {
+             // AES-GCM suites
+-            Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++            Self::ECDHE_RSA_AES256_GCM_SHA384
++            | Self::ECDHE_RSA_AES128_GCM_SHA256
++            | Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
+             | Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
+             | Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256
+             | Dtls12CipherSuite::PSK_AES128_CCM_8
+@@ -121,7 +129,9 @@ impl Dtls12CipherSuite {
+     pub fn as_key_exchange_algorithm(&self) -> KeyExchangeAlgorithm {
+         match *self {
+             // All ECDHE ciphers
+-            Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++            Self::ECDHE_RSA_AES256_GCM_SHA384
++            | Self::ECDHE_RSA_AES128_GCM_SHA256
++            | Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
+             | Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
+             | Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256 => {
+                 KeyExchangeAlgorithm::EECDH
+@@ -142,6 +152,8 @@ impl Dtls12CipherSuite {
+         matches!(
+             *self,
+             Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++                | Self::ECDHE_RSA_AES256_GCM_SHA384
++                | Self::ECDHE_RSA_AES128_GCM_SHA256
+                 | Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
+                 | Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256
+                 | Dtls12CipherSuite::ECDHE_PSK_CHACHA20_POLY1305_SHA256
+@@ -164,6 +176,8 @@ impl Dtls12CipherSuite {
+             Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384,
+             Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256,
+             Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256,
++            Dtls12CipherSuite::ECDHE_RSA_AES256_GCM_SHA384,
++            Dtls12CipherSuite::ECDHE_RSA_AES128_GCM_SHA256,
+             Dtls12CipherSuite::ECDHE_PSK_CHACHA20_POLY1305_SHA256,
+             Dtls12CipherSuite::PSK_AES128_CCM_8,
+         ]
+@@ -174,6 +188,10 @@ impl Dtls12CipherSuite {
+         cert_type: SignatureAlgorithm,
+     ) -> &'static [Dtls12CipherSuite] {
+         match cert_type {
++            SignatureAlgorithm::RSA => &[
++                Self::ECDHE_RSA_AES256_GCM_SHA384,
++                Self::ECDHE_RSA_AES128_GCM_SHA256,
++            ],
+             SignatureAlgorithm::ECDSA => &[
+                 Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384,
+                 Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256,
+@@ -194,8 +212,10 @@ impl Dtls12CipherSuite {
+     /// The hash algorithm used by this cipher suite.
+     pub fn hash_algorithm(&self) -> HashAlgorithm {
+         match *self {
+-            Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384 => HashAlgorithm::SHA384,
++            Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
++            | Self::ECDHE_RSA_AES256_GCM_SHA384 => HashAlgorithm::SHA384,
+             Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
++            | Self::ECDHE_RSA_AES128_GCM_SHA256
+             | Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256
+             | Dtls12CipherSuite::PSK_AES128_CCM_8
+             | Dtls12CipherSuite::ECDHE_PSK_CHACHA20_POLY1305_SHA256 => HashAlgorithm::SHA256,
+@@ -208,6 +228,9 @@ impl Dtls12CipherSuite {
+     /// Returns `None` for PSK cipher suites (no signature authentication).
+     pub fn signature_algorithm(&self) -> Option<SignatureAlgorithm> {
+         match *self {
++            Self::ECDHE_RSA_AES256_GCM_SHA384 | Self::ECDHE_RSA_AES128_GCM_SHA256 => {
++                Some(SignatureAlgorithm::RSA)
++            }
+             Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384
+             | Dtls12CipherSuite::ECDHE_ECDSA_AES128_GCM_SHA256
+             | Dtls12CipherSuite::ECDHE_ECDSA_CHACHA20_POLY1305_SHA256 => {
+@@ -233,6 +256,8 @@ impl Dtls12CipherSuite {
+ impl fmt::Debug for Dtls12CipherSuite {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         match *self {
++            Self::ECDHE_RSA_AES256_GCM_SHA384 => f.write_str("ECDHE_RSA_AES256_GCM_SHA384"),
++            Self::ECDHE_RSA_AES128_GCM_SHA256 => f.write_str("ECDHE_RSA_AES128_GCM_SHA256"),
+             Dtls12CipherSuite::ECDHE_ECDSA_AES256_GCM_SHA384 => {
+                 f.write_str("ECDHE_ECDSA_AES256_GCM_SHA384")
+             }
+@@ -286,14 +311,16 @@ impl ClientCertificateType {
+     }
+ 
+     /// Returns true if this certificate type is supported by this implementation.
+-    /// Currently only ECDSA_SIGN is supported.
+     pub fn is_supported(&self) -> bool {
+         Self::supported().contains(self)
+     }
+ 
+     /// Supported client certificate types.
+-    pub const fn supported() -> &'static [ClientCertificateType; 1] {
+-        &[ClientCertificateType::ECDSA_SIGN]
++    pub const fn supported() -> &'static [ClientCertificateType; 2] {
++        &[
++            ClientCertificateType::ECDSA_SIGN,
++            ClientCertificateType::RSA_SIGN,
++        ]
+     }
+ 
+     pub const fn as_u8(&self) -> u8 {
+@@ -377,13 +404,8 @@ impl SignatureAndHashAlgorithm {
+     }
+ 
+     /// Supported signature+hash combinations.
+-    pub const fn supported() -> &'static [SignatureAndHashAlgorithm; 2] {
+-        const SUPPORTED: &[SignatureAndHashAlgorithm; 2] = &[
+-            SignatureAndHashAlgorithm::new(HashAlgorithm::SHA256, SignatureAlgorithm::ECDSA),
+-            SignatureAndHashAlgorithm::new(HashAlgorithm::SHA384, SignatureAlgorithm::ECDSA),
+-        ];
+-
+-        SUPPORTED
++    pub const fn supported() -> &'static [SignatureAndHashAlgorithm; 4] {
++        Self::all()
+     }
+ 
+     /// Returns true if this signature+hash combination is supported.
+@@ -397,13 +419,13 @@ mod tests {
+     use super::*;
+ 
+     #[test]
+-    fn rsa_signature_algorithms_are_recognized_but_not_supported() {
++    fn rsa_signature_algorithms_are_supported() {
+         let rsa_sha256 =
+             SignatureAndHashAlgorithm::new(HashAlgorithm::SHA256, SignatureAlgorithm::RSA);
+ 
+         assert!(SignatureAndHashAlgorithm::all().contains(&rsa_sha256));
+-        assert!(!rsa_sha256.is_supported());
+-        assert_eq!(SignatureAndHashAlgorithm::supported().len(), 2);
++        assert!(rsa_sha256.is_supported());
++        assert_eq!(SignatureAndHashAlgorithm::supported().len(), 4);
+     }
+ 
+     #[test]
+diff --git a/src/dtls12/server.rs b/src/dtls12/server.rs
+index da8644e..6b6f761 100644
+--- a/src/dtls12/server.rs
++++ b/src/dtls12/server.rs
+@@ -589,7 +589,7 @@ impl State {
+                 .engine
+                 .crypto_context()
+                 .private_key_supported_hash_algorithms(),
+-        );
++        )?;
+ 
+         debug!(
+             "ServerKeyExchange params: group={:?}, signature_alg={:?}",
+@@ -1410,9 +1410,7 @@ fn handshake_serialize_certificate_request(
+     body: &mut Buf,
+     sig_algs: &SignatureAndHashAlgorithmVec,
+ ) -> Result<(), Error> {
+-    // Only advertise ECDSA_SIGN (the only supported client cert type)
+-    let mut cert_types = CertificateTypeVec::new();
+-    cert_types.push(ClientCertificateType::ECDSA_SIGN);
++    let cert_types = CertificateTypeVec::from(*ClientCertificateType::supported());
+ 
+     // If intersection is empty (e.g., client didn't advertise), fall back to our supported set
+     // Build the selected list with the capacity expected by CertificateRequest
+@@ -1440,7 +1438,7 @@ fn select_ske_signature_algorithm(
+     our_sig: SignatureAlgorithm,
+     our_hash: HashAlgorithm,
+     supported_hashes: &[HashAlgorithm],
+-) -> SignatureAndHashAlgorithm {
++) -> Result<SignatureAndHashAlgorithm, Error> {
+     // Prefer the key's native hash first, then fall back to the other
+     let hash_pref = match our_hash {
+         HashAlgorithm::SHA384 => [HashAlgorithm::SHA384, HashAlgorithm::SHA256],
+@@ -1457,13 +1455,16 @@ fn select_ske_signature_algorithm(
+                 .iter()
+                 .find(|alg| alg.signature == our_sig && alg.hash == *h)
+             {
+-                return *chosen;
++                return Ok(*chosen);
+             }
+         }
++    } else {
++        return Ok(SignatureAndHashAlgorithm::new(our_hash, our_sig));
+     }
+ 
+-    // Fallback: use the key's native hash
+-    SignatureAndHashAlgorithm::new(our_hash, our_sig)
++    Err(Error::CryptoError(
++        crate::CryptoError::SignatureAlgorithmNotOfferedByClient,
++    ))
+ }
+ 
+ fn select_certificate_request_sig_algs(
+@@ -1584,7 +1585,41 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn certificate_request_does_not_select_rsa_signatures() {
++    fn rsa_server_signature_respects_client_algorithms() {
++        let rsa_sha384 =
++            SignatureAndHashAlgorithm::new(HashAlgorithm::SHA384, SignatureAlgorithm::RSA);
++        let mut client = SignatureAndHashAlgorithmVec::new();
++        client.push(rsa_sha384);
++        assert_eq!(
++            select_ske_signature_algorithm(
++                Some(&client),
++                SignatureAlgorithm::RSA,
++                HashAlgorithm::SHA256,
++                &[HashAlgorithm::SHA256, HashAlgorithm::SHA384],
++            )
++            .expect("select offered RSA hash"),
++            rsa_sha384,
++        );
++        client.clear();
++        client.push(SignatureAndHashAlgorithm::new(
++            HashAlgorithm::SHA256,
++            SignatureAlgorithm::ECDSA,
++        ));
++        assert_eq!(
++            select_ske_signature_algorithm(
++                Some(&client),
++                SignatureAlgorithm::RSA,
++                HashAlgorithm::SHA256,
++                &[HashAlgorithm::SHA256, HashAlgorithm::SHA384],
++            ),
++            Err(Error::CryptoError(
++                crate::CryptoError::SignatureAlgorithmNotOfferedByClient
++            )),
++        );
++    }
++
++    #[test]
++    fn certificate_request_selects_rsa_and_ecdsa_signatures() {
+         let mut client = SignatureAndHashAlgorithmVec::new();
+         client.push(SignatureAndHashAlgorithm::new(
+             HashAlgorithm::SHA256,
+@@ -1597,13 +1632,14 @@ mod tests {
+ 
+         let selected = select_certificate_request_sig_algs(Some(&client));
+ 
+-        assert_eq!(selected.len(), 1);
++        assert_eq!(selected.len(), 2);
+         assert_eq!(selected[0].signature, SignatureAlgorithm::ECDSA);
+         assert_eq!(selected[0].hash, HashAlgorithm::SHA256);
++        assert_eq!(selected[1].signature, SignatureAlgorithm::RSA);
+     }
+ 
+     #[test]
+-    fn certificate_request_rejects_rsa_only_signatures() {
++    fn certificate_request_accepts_rsa_only_signatures() {
+         let mut client = SignatureAndHashAlgorithmVec::new();
+         client.push(SignatureAndHashAlgorithm::new(
+             HashAlgorithm::SHA256,
+@@ -1612,6 +1648,6 @@ mod tests {
+ 
+         let selected = select_certificate_request_sig_algs(Some(&client));
+ 
+-        assert!(selected.is_empty());
++        assert_eq!(selected.as_slice(), client.as_slice());
+     }
+ }
+diff --git a/src/lib.rs b/src/lib.rs
+index 2af0461..198cce9 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -15,7 +15,7 @@
+ //! - **DTLS 1.0**
+ //! - **Async** (the crate is Sans‑IO and event‑loop agnostic)
+ //! - **no_std** (at least not without allocation)
+-//! - **RSA**
++//! - **RSA key transport** (RSA authentication is supported in DTLS 1.2)
+ //! - **DHE**
+ //!
+ //! ## Version selection
+@@ -33,6 +33,8 @@
+ //!   - `ECDHE_ECDSA_AES256_GCM_SHA384`
+ //!   - `ECDHE_ECDSA_AES128_GCM_SHA256`
+ //!   - `ECDHE_ECDSA_CHACHA20_POLY1305_SHA256`
++//!   - `ECDHE_RSA_AES256_GCM_SHA384`
++//!   - `ECDHE_RSA_AES128_GCM_SHA256`
+ //! - **PSK cipher suites (TLS 1.2 over DTLS)**
+ //!   - `PSK_AES128_CCM_8`
+ //!   - `ECDHE_PSK_CHACHA20_POLY1305_SHA256`
+@@ -45,8 +47,10 @@
+ //! - **Post-quantum key exchange**: Both built-in providers support X25519MLKEM768 for DTLS 1.3.
+ //!   Explicit DTLS 1.3 clients send their preferred share immediately, fragmenting the ClientHello as needed.
+ //!   Auto clients send a classical share and offer the hybrid group for HelloRetryRequest.
+-//!   Servers prefer the hybrid group when both peers support it. Certificate signatures remain ECDSA.
+-//! - **Signatures**: ECDSA P‑256/SHA‑256, ECDSA P‑384/SHA‑384
++//!   Servers prefer the hybrid group when both peers support it. DTLS 1.3 authentication remains ECDSA.
++//! - **Signatures**: ECDSA P‑256/SHA‑256, ECDSA P‑384/SHA‑384;
++//!   RSA PKCS#1 v1.5 with SHA-256/SHA-384 and 2048-8192-bit keys (DTLS 1.2 only).
++//!   RSA certificates and private keys must be supplied by the caller; built-in generation remains ECDSA.
+ //! - **DTLS‑SRTP**: Exports keying material for `SRTP_AEAD_AES_256_GCM`,
+ //!   `SRTP_AEAD_AES_128_GCM`, and `SRTP_AES128_CM_SHA1_80` ([RFC 5764], [RFC 7714]).
+ //! - **Extended Master Secret** ([RFC 7627]) is negotiated and enforced (DTLS 1.2).

@@ -1,0 +1,32 @@
+[package]
+name = "app-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Ready-made values for the tests of a shell.
+test-support = []
+
+[dependencies]
+sip-core = { path = "../sip-core" }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+directories = "6.0.0"
+keyring = "4.2.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde.workspace = true
+serde_json = "1.0"
+thiserror.workspace = true
+tokio = { version = "1", features = ["rt", "sync"] }
+toml = "1.2.3"
+tracing.workspace = true
+zeroize = "1.8"
+
+[dev-dependencies]
+arch-test = { path = "../arch-test" }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+cpal = "0.18.2"
+
+[lints]
+workspace = true

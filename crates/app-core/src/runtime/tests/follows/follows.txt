@@ -1,0 +1,742 @@
+0 ToggleSeparateConsoleWindow
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+1 ToggleDockConsole
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+2 ToggleAlwaysOnTop
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+3 ToggleExpertMode
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+4 SetCallStats
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+5 SetTheme
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+6 CycleThemeMode
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+7 SetLanguage
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+8 SetAccent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+9 SetSurfaceOpacity
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+10 ToggleCompactKeypad
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+11 ToggleKeypadLetters
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+12 ToggleShowDomain
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+13 ToggleShowBlf
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine WatchLists { line: Line 1, lists: [Parking] }
+    jobs 1 [config.toml]
+14 ToggleBlfTimer
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+15 ToggleCallWaiting
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetCallWaiting { enabled: false }
+    jobs 1 [config.toml]
+16 ToggleCallWaitingNow
+  NoEngine:
+    nothing
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetCallWaiting { enabled: false }
+17 SetDndAtStart
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+18 SetDndMinutes
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+19 ChooseStatus
+  NoEngine:
+    engine SetPbxDnd { line_id: #1, on: true }
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetPbxDnd { line_id: #1, on: true }
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: Some(DndSpan { until: None }), lines: [], exceptions: [] })
+    engine SetUserStatus(Some(UserStatus { activity: Available, text: "" }))
+    jobs 1 [config.toml]
+20 ChooseStatus
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+21 SaveStatus
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+22 DeleteStatus
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+23 EndWhatIsDue
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+24 SetMediaTimeout
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetCallTimers { media_timeout_secs: 77, session_timer_secs: 300 }
+    jobs 1 [config.toml]
+25 SetRecordingDir
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+26 ClearRecordingDir
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+27 ToggleRecordingBeep
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+28 RefreshAudioDevices
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] SetAudioInventory
+29 SelectMicDevice
+  NoEngine:
+    jobs 2 [config.toml] SetAudioInventory
+  Idle Dialing Ringing Adding:
+    engine SetAutoAnswer { audio: Some((USB, System Default 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+  Active Waiting Held Conference:
+    engine StartAudio { call_id: 10, audio: (USB, System Default 2) }
+    engine SetAutoAnswer { audio: Some((USB, System Default 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+30 SelectSpeakerDevice
+  NoEngine:
+    jobs 2 [config.toml] SetAudioInventory
+  Idle Dialing Ringing Adding:
+    engine SetAutoAnswer { audio: Some((System Default, USB 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+  Active Waiting Held Conference:
+    engine StartAudio { call_id: 10, audio: (System Default, USB 2) }
+    engine SetAutoAnswer { audio: Some((System Default, USB 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+31 TogglePreferHeadset
+  NoEngine:
+    jobs 2 [config.toml] SetAudioInventory
+  Idle Dialing Ringing Adding:
+    engine SetAutoAnswer { audio: Some((System Default, System Default 1)) }
+    jobs 2 [config.toml] SetAudioInventory
+  Active Waiting Held Conference:
+    engine StartAudio { call_id: 10, audio: (System Default, System Default 1) }
+    engine SetAutoAnswer { audio: Some((System Default, System Default 1)) }
+    jobs 2 [config.toml] SetAudioInventory
+32 ToggleSwitchToNewHeadset
+  NoEngine:
+    jobs 2 [config.toml] SetAudioInventory
+  Idle Dialing Ringing Adding:
+    engine SetAutoAnswer { audio: Some((System Default, System Default 1)) }
+    jobs 2 [config.toml] SetAudioInventory
+  Active Waiting Held Conference:
+    engine StartAudio { call_id: 10, audio: (System Default, System Default 1) }
+    engine SetAutoAnswer { audio: Some((System Default, System Default 1)) }
+    jobs 2 [config.toml] SetAudioInventory
+33 SelectLoudspeaker
+  NoEngine:
+    jobs 2 [config.toml] SetAudioInventory
+  Idle Dialing Ringing Adding:
+    engine SetAutoAnswer { audio: Some((System Default, System Default, Desk 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+  Active Waiting Held Conference:
+    engine StartAudio { call_id: 10, audio: (System Default, System Default, Desk 2) }
+    engine SetAutoAnswer { audio: Some((System Default, System Default, Desk 2)) }
+    jobs 2 [config.toml] SetAudioInventory
+34 SelectRingDevice
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+35 ToggleRingOnCallDevice
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+36 SelectRingtone
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    sound Ringtone
+    jobs 1 [config.toml]
+37 PreviewRingtone
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    sound Ringtone
+38 SetMicrophoneVolume
+  NoEngine:
+    nothing
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAudioTuning(AudioTuning { microphone_percent: 33, speaker_percent: 100, noise_suppression: false, echo_cancellation: false, automatic_gain: false })
+39 SetSpeakerVolume
+  NoEngine:
+    nothing
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 44, noise_suppression: false, echo_cancellation: false, automatic_gain: false })
+40 StoreVolumes
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+41 ToggleNoiseSuppression
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 100, noise_suppression: true, echo_cancellation: false, automatic_gain: false })
+    jobs 1 [config.toml]
+42 ToggleEchoCancellation
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 100, noise_suppression: false, echo_cancellation: true, automatic_gain: false })
+    jobs 1 [config.toml]
+43 ToggleAutomaticGain
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 100, noise_suppression: false, echo_cancellation: false, automatic_gain: true })
+    jobs 1 [config.toml]
+44 ToggleAutoAnswer
+  NoEngine:
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAutoAnswer { audio: None }
+    jobs 1 [config.toml]
+45 SetHistoryRetention
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [config.toml]
+46 DismissNotice
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+47 SettingsNotice
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(BackupExported)
+48 SelectLine
+  NoEngine:
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine WatchLists { line: Line 1, lists: [] }
+    jobs 1 [lines.toml]
+49 ToggleLineEnabled
+  NoEngine:
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine Register { line: Line 1 }
+    engine WatchLists { line: Line 1, lists: [] }
+    jobs 1 [lines.toml]
+50 ToggleLineEnabled
+  NoEngine:
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine Register { line: Line 2 }
+    jobs 1 [lines.toml]
+51 SaveLine
+  NoEngine:
+    notice Some(LineCreated)
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(LineCreated)
+    engine Register { line: Line 3 }
+    engine WatchLists { line: Line 1, lists: [] }
+    jobs 1 [lines.toml]
+52 SaveLine
+  NoEngine:
+    notice Some(LineUpdated)
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(LineUpdated)
+    engine Register { line: Line 1 }
+    engine WatchLists { line: Line 1, lists: [] }
+    jobs 1 [lines.toml]
+53 DeleteLine
+  NoEngine:
+    notice Some(LineRemoved)
+    jobs 2 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(LineRemoved)
+    engine Unregister { line_id: #1 }
+    jobs 2 [lines.toml]
+54 DeleteLine
+  NoEngine:
+    notice Some(LineRemoved)
+    jobs 2 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(LineRemoved)
+    engine Unregister { line_id: #2 }
+    jobs 2 [lines.toml]
+55 AddContact
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [contacts.json] ContactsSaved
+56 ChangeContact
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [contacts.json] ContactsSaved
+57 ToggleFavoriteContact
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [contacts.json] ContactsSaved
+58 ToggleRingsInDnd
+  NoEngine:
+    jobs 1 [contacts.json] ContactsSaved
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: None, lines: [], exceptions: ["1001@127.0.0.1"] })
+    jobs 1 [contacts.json] ContactsSaved
+59 DeleteContact
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [contacts.json] ContactsSaved
+60 DeleteHistoryEntry
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    history 1 Some("Missed")
+    jobs 1 [] CallsDbStatsUpdated
+61 ClearHistory
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    history 0 None
+    jobs 1 [] CallsDbStatsUpdated
+62 SaveHistoryContact
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [contacts.json] ContactsSaved
+63 PruneCalls
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+64 PruneCalls
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] HistoryLoaded
+65 PlayRecording
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    sound Recording("call.wav")
+66 StopRecordingPlayback
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    sound NoRecording
+67 TickCall
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+68 ToggleStatistics
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine SetStatistics { every: Some(1s) }
+69 CloseStatistics
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+70 ToggleDnd
+  NoEngine:
+    engine SetPbxDnd { line_id: #1, on: true }
+    jobs 1 [config.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetPbxDnd { line_id: #1, on: true }
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: Some(DndSpan { until: None }), lines: [], exceptions: [] })
+    jobs 1 [config.toml]
+71 ToggleLineDnd
+  NoEngine:
+    engine SetPbxDnd { line_id: #1, on: true }
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetPbxDnd { line_id: #1, on: true }
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: None, lines: [(#1, DndSpan { until: None })], exceptions: [] })
+    jobs 1 [lines.toml]
+72 DialTarget
+  NoEngine:
+    history 3 Some("Failed: the SIP engine is not running")
+    jobs 1 [] CallStored
+  Idle:
+    call dialing and 0 behind
+    engine Call { call_id: new, line: Line 1, target: "104", audio: (System Default, System Default 2) }
+  Dialing Ringing Active Waiting Held Conference:
+    nothing
+  Adding:
+    call dialing and 1 behind
+    engine Call { call_id: new, line: Line 1, target: "104", audio: (System Default, System Default 2) }
+73 PickupBlf
+  NoEngine:
+    history 3 Some("Failed: the SIP engine is not running")
+    jobs 1 [] CallStored
+  Idle:
+    call dialing and 0 behind
+    engine PickupBlf { call_id: new, line: Line 1, target: "1001@127.0.0.1", audio: (System Default, System Default 2) }
+  Dialing Ringing Active Waiting Held Conference:
+    nothing
+  Adding:
+    call dialing and 1 behind
+    engine PickupBlf { call_id: new, line: Line 1, target: "1001@127.0.0.1", audio: (System Default, System Default 2) }
+74 PickupBlf
+  NoEngine:
+    history 3 Some("Failed: the SIP engine is not running")
+    jobs 1 [] CallStored
+  Idle:
+    call dialing and 0 behind
+    engine PickupBlf { call_id: new, line: Line 1, target: "101@127.0.0.1", audio: (System Default, System Default 2) }
+  Dialing Active Held Conference:
+    nothing
+  Ringing:
+    engine Answer { call_id: 10, audio: (System Default, System Default 2) }
+  Waiting:
+    engine Answer { call_id: 20, audio: (System Default, System Default 2) }
+  Adding:
+    call dialing and 1 behind
+    engine PickupBlf { call_id: new, line: Line 1, target: "101@127.0.0.1", audio: (System Default, System Default 2) }
+75 AcceptCall
+  NoEngine Idle Dialing Active Waiting Held Conference Adding:
+    nothing
+  Ringing:
+    engine Answer { call_id: 10, audio: (System Default, System Default 2) }
+76 Ring
+  NoEngine Idle Dialing Active Held Conference Adding:
+    nothing
+  Ringing Waiting:
+    sound Ringtone
+77 SilenceIncoming
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+78 HangupCall
+  NoEngine Idle Adding:
+    nothing
+  Dialing:
+    call idle and 0 behind
+    history 3 Some("Cancelled")
+    engine Hangup { call_id: 10 }
+    jobs 1 [] CallStored
+  Ringing:
+    call idle and 0 behind
+    history 3 Some("Declined")
+    engine Reject { call_id: 10 }
+    jobs 1 [] CallStored
+  Active:
+    call idle and 0 behind
+    history 3 Some("Normal Clearing")
+    engine Hangup { call_id: 10 }
+    jobs 1 [] CallStored
+  Waiting Held:
+    call idle and 1 behind
+    history 3 Some("Normal Clearing")
+    engine Hangup { call_id: 10 }
+    jobs 1 [] CallStored
+  Conference:
+    call idle and 1 behind
+    history 3 Some("Normal Clearing")
+    engine HangupConference { call_id: 10 }
+    jobs 1 [] CallStored
+79 CallStarted
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+80 CallStartFailed
+  NoEngine Idle Ringing Active Waiting Held Conference Adding:
+    nothing
+  Dialing:
+    call idle and 0 behind
+    history 3 Some("Failed: no way")
+    jobs 1 [] CallStored
+81 SendDtmf
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine SendDtmf { call_id: 10, digit: '5' }
+82 ToggleMute
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine SetMute { call_id: 10, muted: true }
+83 ToggleSpeakerphone
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine SetSpeakerphone { on: true }
+84 ToggleHold
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine SetHold { call_id: 10, held: true }
+85 ExecuteTransfer
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine Transfer { call_id: 10, target: "105" }
+86 ParkCall
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine Park { call_id: 10 }
+87 ActiveCallNoteChanged
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+88 StartConference
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine Conference { call_id: 10 }
+89 ToggleSilenced
+  NoEngine Idle Dialing Ringing Active Adding:
+    nothing
+  Waiting Held Conference:
+    engine SetSilenced { call_id: 20, silenced: true }
+90 ToggleDeafened
+  NoEngine Idle Dialing Ringing Active Adding:
+    nothing
+  Waiting Held Conference:
+    engine SetDeafened { call_id: 20, deafened: true }
+91 HangupParticipant
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine Hangup { call_id: 20 }
+92 AnswerWaiting
+  NoEngine Idle Dialing Ringing Active Held Conference:
+    nothing
+  Waiting:
+    engine Answer { call_id: 20, audio: (System Default, System Default 2) }
+  Adding:
+    call active and 0 behind
+93 RejectWaiting
+  NoEngine Idle Dialing Ringing Active Held Conference Adding:
+    nothing
+  Waiting:
+    call active and 0 behind
+    history 3 Some("Declined")
+    engine Reject { call_id: 20 }
+    jobs 1 [] CallStored
+94 StartAddCall
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active:
+    call idle and 1 behind
+    engine SetHold { call_id: 10, held: true }
+  Waiting Held Conference:
+    call idle and 2 behind
+    engine SetHold { call_id: 10, held: true }
+95 SwitchCall
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference:
+    engine SetHold { call_id: 20, held: false }
+  Adding:
+    call active and 0 behind
+    engine SetHold { call_id: 20, held: false }
+96 CompleteTransfer
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held Conference:
+    engine AttendedTransfer { call_id: 10, target_call_id: 20 }
+97 ToggleRecording
+  NoEngine Idle Dialing Ringing Adding:
+    nothing
+  Active Waiting Held:
+    engine SetRecording 10 true beep true
+    jobs 1 []
+  Conference:
+    engine SetRecording 10 false beep false
+    engine SetRecording 20 false beep false
+98 DefaultRecordingDirDetected
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+99 RecordingSaved
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 []
+100 RecordingSaved
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+101 RecordingFailed
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(Failed { failure: RecordCall, reason: "the disk is full" })
+    engine SetRecording 10 false beep false
+102 SetAudioInventory
+  NoEngine:
+    nothing
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine FindAudioDevices { audio: (Default, Default 2) }
+    engine SetAutoAnswer { audio: Some((Default, Default 2)) }
+103 HeadsetSignal
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [headset.log]
+104 ConfigLoaded
+  NoEngine:
+    jobs 2 [] TlsMaterialLoaded HistoryLoaded
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetAutoAnswer { audio: None }
+    jobs 2 [] TlsMaterialLoaded HistoryLoaded
+105 LinesLoaded
+  NoEngine:
+    nothing
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine Register { line: Line 2 }
+    engine Register { line: Line 4 }
+106 ContactsLoaded
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+107 CheckContactsFile
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] ContactsFileChecked
+108 ContactsFileChecked
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+109 ContactsFileChecked
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] FileMissing
+110 ContactsSaved
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+111 TlsMaterialLoaded
+  NoEngine:
+    engine Register { line: Line 1 }
+    engine Register { line: Line 2 }
+    engine SetCallWaiting { enabled: true }
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: None, lines: [], exceptions: [] })
+    engine SetUserStatus(None)
+    engine SetAutoAnswer { audio: Some((System Default, System Default 2)) }
+    engine SetCallTimers { media_timeout_secs: 15, session_timer_secs: 300 }
+    engine SetStatistics { every: None }
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 100, noise_suppression: false, echo_cancellation: false, automatic_gain: false })
+    engine WatchLists { line: Line 1, lists: [Extensions, Parking] }
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+112 FileUnreadable
+  NoEngine:
+    engine Register { line: Line 1 }
+    engine Register { line: Line 2 }
+    engine SetCallWaiting { enabled: true }
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: None, lines: [], exceptions: [] })
+    engine SetUserStatus(None)
+    engine SetAutoAnswer { audio: Some((System Default, System Default 2)) }
+    engine SetCallTimers { media_timeout_secs: 15, session_timer_secs: 300 }
+    engine SetStatistics { every: None }
+    engine SetAudioTuning(AudioTuning { microphone_percent: 100, speaker_percent: 100, noise_suppression: false, echo_cancellation: false, automatic_gain: false })
+    engine WatchLists { line: Line 1, lists: [Extensions, Parking] }
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+113 FileUnreadable
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+114 FileMissing
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] TlsMaterialLoaded
+115 FileMissing
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+116 HistoryLoaded
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    history 0 None
+    jobs 1 [] CallsDbStatsUpdated
+117 CallStored
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    jobs 1 [] CallsDbStatsUpdated
+118 CallsDbStatsUpdated
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+119 BundleImported
+  NoEngine:
+    notice Some(BackupImported)
+    jobs 3 [config.toml lines.toml contacts.json] ContactsSaved
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    notice Some(BackupImported)
+    engine Register { line: Line 2 }
+    engine Register { line: Line 4 }
+    engine Unregister { line_id: #1 }
+    engine SetAutoAnswer { audio: None }
+    jobs 3 [config.toml lines.toml contacts.json] ContactsSaved
+120 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+121 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+122 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+123 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+124 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+125 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    history 3 Some("Do Not Disturb")
+    jobs 1 [] CallStored
+126 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+127 SipEvent
+  NoEngine:
+    jobs 1 [lines.toml]
+  Idle Dialing Ringing Active Waiting Held Conference Adding:
+    engine SetDoNotDisturb(DoNotDisturb { everywhere: None, lines: [(#1, DndSpan { until: None })], exceptions: [] })
+    jobs 1 [lines.toml]
+128 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+129 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+130 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+131 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+132 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+133 SipEvent
+  NoEngine Idle:
+    nothing
+  Dialing Ringing Active Adding:
+    call idle and 0 behind
+    history 3 Some("Failed: gone")
+    jobs 1 [] CallStored
+  Waiting Held Conference:
+    call idle and 0 behind
+    history 4 Some("Failed: gone")
+    jobs 1 [] CallStored CallStored
+134 SipEvent
+  NoEngine Idle:
+    call idle and 1 behind
+    sound Ringtone
+  Dialing:
+    call dialing and 1 behind
+    sound Ringtone
+  Ringing:
+    call ringing and 1 behind
+    sound Ringtone
+  Active:
+    call active and 1 behind
+    sound Ringtone
+  Waiting Held Conference:
+    call active and 2 behind
+    sound Ringtone
+  Adding:
+    call idle and 2 behind
+    sound Ringtone
+135 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+136 SipEvent
+  NoEngine Idle Active Waiting Held Conference Adding:
+    nothing
+  Dialing Ringing:
+    call active and 0 behind
+137 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+138 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+139 SipEvent
+  NoEngine Idle:
+    nothing
+  Dialing Ringing:
+    call idle and 0 behind
+    history 3 Some("Remote ended before answer")
+    jobs 1 [] CallStored
+  Active Adding:
+    call idle and 0 behind
+    history 3 Some("Normal Clearing")
+    jobs 1 [] CallStored
+  Waiting Held Conference:
+    call idle and 1 behind
+    history 3 Some("Normal Clearing")
+    jobs 1 [] CallStored
+140 SipEvent
+  NoEngine Idle Dialing Ringing Active Adding:
+    nothing
+  Waiting Held Conference:
+    call active and 0 behind
+    history 3 Some("Busy Here")
+    jobs 1 [] CallStored
+141 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
+142 SipEvent
+  NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
+    nothing
