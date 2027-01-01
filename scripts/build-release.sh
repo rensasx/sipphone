@@ -55,7 +55,7 @@ ensure_rust() {
 
 ensure_target() {
   local target="$1"
-  if ! rustup target list --installed | grep -qx "$target"; then
+  if ! grep -qx "$target" <<< "$(rustup target list --installed)"; then
     log "Adding Rust target $target..."
     rustup target add "$target"
   fi

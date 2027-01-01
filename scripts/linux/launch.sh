@@ -186,7 +186,9 @@ map_soname_to_cap() {
 
 has_soname_in_ldconfig() {
   local soname="$1"
-  printf '%s\n' "$LDCONFIG_CACHE" | grep -Fq "$soname"
+  # No pipe into `grep -q`: it stops at the first match, and with `pipefail` the writer that is cut
+  # off then turns a found library into a missing one.
+  [[ "$LDCONFIG_CACHE" == *"$soname"* ]]
 }
 
 check_required() {
@@ -250,9 +252,9 @@ check_optional() {
   [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]] && return 0
   names="$(dbus_names)"
   [[ -z "$names" ]] && return 0
-  printf '%s\n' "$names" | grep -Fq "org.freedesktop.portal.Desktop" || \
+  [[ "$names" == *org.freedesktop.portal.Desktop* ]] || \
     OPT_CAPS="$(add_unique "$OPT_CAPS" "portal")"
-  printf '%s\n' "$names" | grep -Fq "org.freedesktop.secrets" || \
+  [[ "$names" == *org.freedesktop.secrets* ]] || \
     OPT_CAPS="$(add_unique "$OPT_CAPS" "keyring")"
 }
 
