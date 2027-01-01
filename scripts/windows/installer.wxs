@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Windows installer (WiX 5): the program for all users of the computer, and a Start menu entry.
+     A newer version replaces the older one. The user's data is not part of it, so it stays. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(var.Name)" Manufacturer="$(var.Name)" Version="$(var.Version)"
+           UpgradeCode="$(var.UpgradeCode)" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(var.Name)" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main">
+      <Component Directory="INSTALLFOLDER">
+        <File Id="Program" Source="$(var.Exe)" Name="$(var.Name).exe" KeyPath="yes">
+          <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="$(var.Name)"
+                    Advertise="yes" WorkingDirectory="INSTALLFOLDER" />
+        </File>
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

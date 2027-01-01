@@ -59,5 +59,10 @@ ProductName = "sipPhone"
 FileDescription = "sipPhone"
 OriginalFilename = "sipPhone.exe"
 
+[package.metadata.msi]
+# Tells Windows that a new installer replaces the one before it: never change it once released, and
+# give a product under another name its own.
+upgrade-code = "049FB5B1-0DAE-42AC-A254-FD26C452F750"
+
 [lints]
 workspace = true

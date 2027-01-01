@@ -1,0 +1,125 @@
+name: Release
+
+# Builds the packages of all desktop systems into a draft release. Only those who may write to the
+# repository see a draft and its files; publishing it is a separate step, done by hand.
+# Files are sent straight to the draft: workflow artifacts of a public repository are not private.
+on:
+  workflow_dispatch:
+  push:
+    branches: [package]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: "1.101.0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  draft:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Make an empty draft for this version
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
+          tag="v$version"
+          # A draft of an earlier run is made anew. A published release is never touched.
+          if state="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "$state" != true ]; then
+              echo "$tag is published already: raise the version first" >&2
+              exit 1
+            fi
+            gh release delete "$tag" --yes
+          fi
+          gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "$tag" --notes "See CHANGELOG.md."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: draft
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS Apple Silicon, os: macos-latest, system: macos, arch: aarch64 }
+          - { name: macOS Intel, os: macos-latest, system: macos, arch: x86_64 }
+          - { name: Windows, os: windows-latest, system: windows, arch: x86_64 }
+          # An older system, so that the program also starts on distributions with an older C library.
+          - { name: Linux, os: ubuntu-24.04, system: linux, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libasound2-dev
+
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+        shell: bash
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.arch }}
+
+      - name: Build the package
+        shell: bash
+        env:
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: bash scripts/build-release.sh "${{ matrix.system }}"
+
+      - name: Install the installer, and remove it again
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem dist\*.msi).FullName
+          $app = (Select-String -Path crates\sip-core\src\config.rs -Pattern 'APP_NAME: &str = "(.*)"').Matches[0].Groups[1].Value
+          $program = "$env:ProgramFiles\$app\$app.exe"
+          $install = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($install.ExitCode -ne 0 -or -not (Test-Path $program)) { throw "not installed: $($install.ExitCode)" }
+          $remove = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path $program)) { throw "not removed: $($remove.ExitCode)" }
+
+      - name: Put the package into the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.draft.outputs.tag }}" dist/* --clobber
+
+  checksums:
+    needs: [draft, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Add the checksums of the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          gh release download "$TAG" --dir files
+          (cd files && sha256sum -- * > ../SHA256SUMS)
+          gh release upload "$TAG" SHA256SUMS --clobber

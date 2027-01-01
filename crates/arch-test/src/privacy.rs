@@ -31,6 +31,7 @@ const TOP_DOMAINS: &[&str] = &[
 
 /// Names of standards and tools that everybody may see.
 const PUBLIC_HOSTS: &[&str] = &[
+    "wixtoolset.org",
     "www.w3.org",
     "www.ecma-international.org",
     "www.apple.com",

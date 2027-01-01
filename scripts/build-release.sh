@@ -256,8 +256,8 @@ build_macos() {
     die "Finish installing the Apple command line tools in the window that opened, then run this again."
   fi
 
-  local arch
-  arch="$(uname -m)"
+  # PACKAGE_ARCH makes the package of the other kind of Mac: x86_64 or aarch64.
+  local arch="${PACKAGE_ARCH:-$(uname -m)}"
   if [ "$arch" = "arm64" ]; then
     arch="aarch64"
   fi
@@ -344,6 +344,8 @@ build_windows() {
   local target="x86_64-pc-windows-msvc"
   ensure_target "$target"
   log "Building $APP_NAME v$VERSION for Windows ($target)..."
+  # The C runtime goes into the program: a fresh Windows may not have it.
+  export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
   if [ "$HOST" = "windows" ]; then
     cargo build --release --target "$target" -p desktop-ui --bin "$BIN_NAME"
   else
@@ -365,6 +367,30 @@ build_windows() {
   fi
   rm -rf "$workdir"
   log "Windows package ready: $out"
+
+  if [ "$HOST" = "windows" ]; then
+    build_msi "target/$target/release/${BIN_NAME}.exe"
+  else
+    warn "The .msi installer is made on Windows only."
+  fi
+}
+
+# The installer, with WiX 5: from version 6 on WiX asks for a maintenance fee.
+build_msi() {
+  local wix_version="5.0.2" upgrade_code out="$DIST_DIR/${PACKAGE}-windows-x64.msi"
+  upgrade_code="$(sed -n 's/^upgrade-code = "\(.*\)"$/\1/p' crates/desktop-ui/Cargo.toml)"
+  [ -n "$upgrade_code" ] || die "no upgrade-code in crates/desktop-ui/Cargo.toml"
+  export PATH="$PATH:$HOME/.dotnet/tools"
+  if ! has wix; then
+    log "Installing WiX $wix_version..."
+    dotnet tool install --global wix --version "$wix_version"
+  fi
+  rm -f "$out"
+  wix build -arch x64 -pdbtype none \
+    -d "Name=$APP_NAME" -d "Version=$VERSION" -d "UpgradeCode=$upgrade_code" \
+    -d "Exe=$(cygpath -w "$1")" \
+    -o "$(cygpath -w "$out")" "$(cygpath -w "$ROOT_DIR/scripts/windows/installer.wxs")"
+  log "Windows installer ready: $out"
 }
 
 # A running Docker: installed when missing, started when it is not running.
