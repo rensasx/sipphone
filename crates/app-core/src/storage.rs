@@ -366,11 +366,40 @@ pub fn write_bundle(path: &Path, bundle: &ExportBundle) -> AppResult<()> {
     private_file::write(path, &text)
 }
 
+/// How a UTF-16 unit is put together from its two bytes.
+type UnitOrder = fn([u8; 2]) -> u16;
+
+/// The text of a file that was brought from elsewhere: UTF-8, or UTF-16 with its byte order mark,
+/// which Windows tools write when they save a copy.
+fn decode_text(bytes: &[u8]) -> AppResult<Zeroizing<String>> {
+    let (rest, unit): (&[u8], UnitOrder) = match bytes {
+        [0xFF, 0xFE, rest @ ..] => (rest, u16::from_le_bytes),
+        [0xFE, 0xFF, rest @ ..] => (rest, u16::from_be_bytes),
+        _ => {
+            let text = std::str::from_utf8(bytes).map_err(not_text)?;
+            let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+            return Ok(Zeroizing::new(text.to_owned()));
+        }
+    };
+    let (pairs, odd) = rest.as_chunks::<2>();
+    if !odd.is_empty() {
+        return Err(not_text("a UTF-16 file of an odd length").into());
+    }
+    let units = Zeroizing::new(pairs.iter().map(|pair| unit(*pair)).collect::<Vec<_>>());
+    Ok(Zeroizing::new(
+        String::from_utf16(&units).map_err(not_text)?,
+    ))
+}
+
+fn not_text(err: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::Error {
+    io::Error::new(ErrorKind::InvalidData, err)
+}
+
 /// Reads a `.toml` backup bundle, or a plain `config.toml` as a bundle of settings only.
 pub fn read_bundle(path: &Path) -> AppResult<ExportBundle> {
     let bytes = Zeroizing::new(outside_file::read(path, MAX_BUNDLE_BYTES)?);
-    let raw =
-        std::str::from_utf8(&bytes).map_err(|err| io::Error::new(ErrorKind::InvalidData, err))?;
+    let text = decode_text(&bytes)?;
+    let raw = text.as_str();
 
     if let Ok(bundle) = toml::from_str::<ExportBundle>(raw)
         && (bundle.settings.is_some()
