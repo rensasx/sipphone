@@ -317,6 +317,7 @@ build_msi() {
   wix build -arch x64 -pdbtype none \
     -d "Name=$APP_NAME" -d "Version=$VERSION" -d "UpgradeCode=$upgrade_code" \
     -d "Exe=$(cygpath -w "$1")" -d "Icon=$APP_ICON_OUT" \
+    -d "Script=$(cygpath -w "$ROOT_DIR/scripts/windows/close-running.js")" \
     -o "$(cygpath -w "$out")" "$(cygpath -w "$ROOT_DIR/scripts/windows/installer.wxs")"
   log "Windows installer ready: $out"
 }

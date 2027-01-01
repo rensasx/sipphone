@@ -4,12 +4,24 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="$(var.Name)" Manufacturer="$(var.Name)" Version="$(var.Version)"
            UpgradeCode="$(var.UpgradeCode)" Scope="perMachine">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <!-- The same version too: a rebuilt program carries the same file version, so Windows would keep
+         the installed one unless it is removed first. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <!-- The picture beside the program in the list of installed apps. -->
     <Icon Id="AppIcon.ico" SourceFile="$(var.Icon)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <!-- A running app is asked to quit before its program is replaced or removed. -->
+    <Binary Id="CloseRunningScript" SourceFile="$(var.Script)" />
+    <CustomAction Id="CloseRunning" BinaryRef="CloseRunningScript" JScriptCall="closeRunning" />
+    <InstallExecuteSequence>
+      <!-- Not while a newer version removes this one: the newer one has asked already. -->
+      <Custom Action="CloseRunning" Before="InstallValidate"
+              Condition="(WIX_UPGRADE_DETECTED OR REMOVE=&quot;ALL&quot;) AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="$(var.Name)" />

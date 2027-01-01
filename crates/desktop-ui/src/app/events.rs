@@ -11,8 +11,8 @@ use crate::backend::wake::wake;
 use crate::backend::{
     AppTray, DialMenuLabels, DialMenuLine, HAS_NATIVE_DIAL_MENU, TrayAction, TrayLineItem,
     WATCHES_TRAY, elevate_floating_window, install_app_handlers, set_dock_icon,
-    show_native_dial_menu, take_dock_reopen_requested, take_quit_requested, take_show_requested,
-    take_theme_changed, watch_os_theme,
+    show_native_dial_menu, take_dock_reopen_requested, take_quit_asked, take_quit_requested,
+    take_show_requested, take_theme_changed, watch_os_theme,
 };
 use crate::screen::{CallOnScreen, ScreenAction};
 use crate::ui::i18n;
@@ -270,7 +270,7 @@ impl Shell {
     /// Takes what the OS has left for the app: a button of the headset, a tray menu item, a
     /// click on the Dock, a quit request or another appearance.
     fn take_os_requests(&mut self) -> Task<ShellMessage> {
-        if take_quit_requested() {
+        if take_quit_requested() || take_quit_asked() {
             return self.quit_task();
         }
         let mut tasks = vec![self.take_headset_buttons()];

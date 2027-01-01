@@ -58,6 +58,8 @@ pub struct Strings {
     pub menu_clear: &'static str,
     pub menu_edit: &'static str,
     pub menu_window: &'static str,
+    /// Asked by the installer while the app runs.
+    pub setup_close_question: &'static str,
     pub menu_quit: &'static str,
     pub menu_version: &'static str,
     pub tip_app_menu: &'static str,

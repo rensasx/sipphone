@@ -35,6 +35,7 @@ pub const LT: Strings = Strings {
     menu_clear: "Išvalyti",
     menu_edit: "Redagavimas",
     menu_window: "Langas",
+    setup_close_question: "{app} veikia. Uždaryti ją ir tęsti?",
     menu_quit: "Išeiti",
     menu_version: "Versija",
     tip_app_menu: "Programos meniu",

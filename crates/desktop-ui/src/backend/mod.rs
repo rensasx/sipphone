@@ -25,7 +25,9 @@ pub use pickers::{
     export_bundle_with_dialog, import_bundle_with_dialog, pick_recording_dir_with_dialog,
 };
 pub use signals::quit_signal;
-pub use single_instance::{Claim, claim, take_show_requested};
+pub use single_instance::{
+    Claim, ask_to_quit, claim, is_running, take_quit_asked, take_show_requested,
+};
 pub use system_theme::{
     ASKS_OS_THEME, THEME_CHECK_INTERVAL, query_os_dark_mode, take_theme_changed, watch_os_theme,
 };

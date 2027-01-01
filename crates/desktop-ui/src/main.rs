@@ -13,6 +13,7 @@ mod app;
 mod backend;
 mod error;
 mod screen;
+mod setup;
 mod ui;
 
 /// Log filter used when `RUST_LOG` is unset or invalid.
@@ -49,6 +50,9 @@ fn init_tracing() {
 
 fn main() -> iced::Result {
     init_tracing();
+    if let Some(code) = setup::run_if_asked(std::env::args().skip(1)) {
+        std::process::exit(code);
+    }
     // Kept until the end: it is what stops a second app.
     let _lock = match app_core::default_data_dir().map(|dir| backend::claim(&dir)) {
         Some(Ok(backend::Claim::Only(lock))) => Some(lock),

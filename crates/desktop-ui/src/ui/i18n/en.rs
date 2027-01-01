@@ -35,6 +35,7 @@ pub const EN: Strings = Strings {
     menu_clear: "Clear",
     menu_edit: "Edit",
     menu_window: "Window",
+    setup_close_question: "{app} is running. Close it and continue?",
     menu_quit: "Quit",
     menu_version: "Version",
     tip_app_menu: "Application menu",

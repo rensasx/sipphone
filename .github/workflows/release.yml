@@ -97,8 +97,13 @@ jobs:
           $program = "$env:ProgramFiles\$app\$app.exe"
           $install = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait -PassThru
           if ($install.ExitCode -ne 0 -or -not (Test-Path $program)) { throw "not installed: $($install.ExitCode)" }
+          # Removing it while it runs has to close it first.
+          Start-Process $program
+          Start-Sleep -Seconds 10
+          Write-Host "running before removal: $([bool](Get-Process $app -ErrorAction SilentlyContinue))"
           $remove = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path $program)) { throw "not removed: $($remove.ExitCode)" }
+          if (Get-Process $app -ErrorAction SilentlyContinue) { throw "still running after removal" }
 
       - name: Put the package into the draft
         shell: bash

@@ -23,3 +23,8 @@ pub fn pick_file(_filter: &FileFilter) -> ShellResult<Option<PathBuf>> {
 pub fn pick_folder() -> Option<PathBuf> {
     None
 }
+
+/// No dialogs here either, so nothing is agreed to.
+pub fn confirm(_title: &str, _question: &str) -> bool {
+    false
+}

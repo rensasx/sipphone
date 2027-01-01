@@ -1,5 +1,6 @@
 //! One running app for each data folder. A second one would register the same lines again and write
-//! over the same files, so it asks the first to show its window, and ends.
+//! over the same files, so it asks the first to show its window, and ends. An installer that is
+//! about to replace the program asks it to quit the same way.
 //!
 //! The OS holds the lock and drops it however the app ends, so a crash never locks the user out.
 //! The request goes through a port of this computer only, because every OS has that; its number is
@@ -18,13 +19,18 @@ use super::wake::wake;
 const LOCK_FILE: &str = "instance.lock";
 const PORT_FILE: &str = "instance.port";
 /// What the second app sends; anything else that connects is ignored.
-const SHOW_REQUEST: &[u8] = b"show the window of the softphone\n";
+const SHOW_REQUEST: &[u8; REQUEST_LEN] = b"show the window of the softphone\n";
+const QUIT_REQUEST: &[u8; REQUEST_LEN] = b"quit, so the setup may go ahead!\n";
+const REQUEST_LEN: usize = 33;
+/// How long a quit may take: the app hangs up and unregisters first.
+const QUIT_TIMEOUT: Duration = Duration::from_secs(20);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
 /// The first app may still be starting: how often the second asks, and how long it waits between.
 const ASK_ATTEMPTS: u32 = 10;
 const ASK_PAUSE: Duration = Duration::from_millis(200);
 
 static SHOW_REQUESTED: AtomicBool = AtomicBool::new(false);
+static QUIT_ASKED: AtomicBool = AtomicBool::new(false);
 
 /// Whether this app may run.
 pub enum Claim {
@@ -57,7 +63,7 @@ pub fn claim(data_dir: &Path) -> io::Result<Claim> {
             Ok(Claim::Only(InstanceLock { _file: file }))
         }
         Err(TryLockError::WouldBlock) => {
-            if let Err(err) = ask_to_show(&port_file) {
+            if let Err(err) = ask(&port_file, SHOW_REQUEST) {
                 tracing::warn!(%err, "the running app did not take the request to show its window");
             }
             Ok(Claim::Taken)
@@ -71,6 +77,39 @@ pub fn take_show_requested() -> bool {
     SHOW_REQUESTED.swap(false, Ordering::AcqRel)
 }
 
+/// Whether the app runs with this data folder.
+pub fn is_running(data_dir: &Path) -> io::Result<bool> {
+    let file = match File::options().write(true).open(data_dir.join(LOCK_FILE)) {
+        Ok(file) => file,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(err) => return Err(err),
+    };
+    // A lock taken here is dropped with the file at once.
+    match file.try_lock() {
+        Ok(()) => Ok(false),
+        Err(TryLockError::WouldBlock) => Ok(true),
+        Err(TryLockError::Error(err)) => Err(err),
+    }
+}
+
+/// Asks the running app to quit and waits until it has.
+pub fn ask_to_quit(data_dir: &Path) -> io::Result<()> {
+    ask(&data_dir.join(PORT_FILE), QUIT_REQUEST)?;
+    let until = Instant::now() + QUIT_TIMEOUT;
+    while is_running(data_dir)? {
+        if Instant::now() >= until {
+            return Err(io::Error::from(io::ErrorKind::TimedOut));
+        }
+        thread::sleep(ASK_PAUSE);
+    }
+    Ok(())
+}
+
+/// Another app was asked to make this one quit since the last call.
+pub fn take_quit_asked() -> bool {
+    QUIT_ASKED.swap(false, Ordering::AcqRel)
+}
+
 fn listen(port_file: &Path) -> io::Result<()> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
     fs::write(port_file, listener.local_addr()?.port().to_string())?;
@@ -79,12 +118,12 @@ fn listen(port_file: &Path) -> io::Result<()> {
         .name(String::from("single-instance"))
         .spawn(move || {
             for stream in listener.incoming() {
-                match stream.and_then(|stream| is_show_request(&stream)) {
-                    Ok(true) => {
-                        SHOW_REQUESTED.store(true, Ordering::Release);
+                match stream.and_then(|stream| read_request(&stream)) {
+                    Ok(Some(requested)) => {
+                        requested.store(true, Ordering::Release);
                         wake();
                     }
-                    Ok(false) => tracing::debug!("an unknown request on the port of the app"),
+                    Ok(None) => tracing::debug!("an unknown request on the port of the app"),
                     Err(err) => {
                         tracing::debug!(%err, "a failed request on the port of the app");
                         // An error of `accept` itself could repeat at once.
@@ -96,10 +135,11 @@ fn listen(port_file: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn is_show_request(mut stream: &TcpStream) -> io::Result<bool> {
+/// The flag of what was asked for, if anything known was.
+fn read_request(mut stream: &TcpStream) -> io::Result<Option<&'static AtomicBool>> {
     // For the whole request: whoever sends one byte at a time must not keep the next one waiting.
     let until = Instant::now() + REQUEST_TIMEOUT;
-    let mut request = [0; SHOW_REQUEST.len()];
+    let mut request = [0; REQUEST_LEN];
     let mut heard = 0;
     while heard < request.len() {
         let left = until.saturating_duration_since(Instant::now());
@@ -112,21 +152,23 @@ fn is_show_request(mut stream: &TcpStream) -> io::Result<bool> {
             more => heard += more,
         }
     }
-    let known = request == SHOW_REQUEST;
-    if known {
-        // The answer tells the second app that this port is still ours.
-        stream.write_all(SHOW_REQUEST)?;
-    }
-    Ok(known)
+    let requested = match &request {
+        SHOW_REQUEST => &SHOW_REQUESTED,
+        QUIT_REQUEST => &QUIT_ASKED,
+        _ => return Ok(None),
+    };
+    // The answer tells the second app that this port is still ours.
+    stream.write_all(&request)?;
+    Ok(Some(requested))
 }
 
-fn ask_to_show(port_file: &Path) -> io::Result<()> {
+fn ask(port_file: &Path, request: &[u8; REQUEST_LEN]) -> io::Result<()> {
     let mut last = Ok(());
     for attempt in 0..ASK_ATTEMPTS {
         if attempt > 0 {
             thread::sleep(ASK_PAUSE);
         }
-        last = ask_once(port_file);
+        last = ask_once(port_file, request);
         if last.is_ok() {
             break;
         }
@@ -134,7 +176,7 @@ fn ask_to_show(port_file: &Path) -> io::Result<()> {
     last
 }
 
-fn ask_once(port_file: &Path) -> io::Result<()> {
+fn ask_once(port_file: &Path, request: &[u8; REQUEST_LEN]) -> io::Result<()> {
     let port: u16 = fs::read_to_string(port_file)?
         .trim()
         .parse()
@@ -143,10 +185,10 @@ fn ask_once(port_file: &Path) -> io::Result<()> {
     let mut stream = TcpStream::connect_timeout(&address, REQUEST_TIMEOUT)?;
     stream.set_read_timeout(Some(REQUEST_TIMEOUT))?;
     stream.set_write_timeout(Some(REQUEST_TIMEOUT))?;
-    stream.write_all(SHOW_REQUEST)?;
-    let mut answer = [0; SHOW_REQUEST.len()];
+    stream.write_all(request)?;
+    let mut answer = [0; REQUEST_LEN];
     stream.read_exact(&mut answer)?;
-    if answer == SHOW_REQUEST {
+    if answer == *request {
         Ok(())
     } else {
         Err(io::Error::from(io::ErrorKind::InvalidData))
@@ -211,8 +253,20 @@ mod tests {
         // Another data folder is another phone.
         assert!(matches!(claim(&other_dir).unwrap(), Claim::Only(_)));
 
+        // The setup asks it to quit and goes on only when it has.
+        assert!(is_running(&dir).unwrap());
+        assert!(!is_running(&dir.join("never used")).unwrap());
+        let quitting = thread::spawn(move || {
+            while !take_quit_asked() {
+                thread::sleep(Duration::from_millis(5));
+            }
+            drop(first);
+        });
+        ask_to_quit(&dir).unwrap();
+        assert!(!is_running(&dir).unwrap());
+        quitting.join().unwrap();
+
         // The files that are left do not keep the next app out.
-        drop(first);
         assert!(matches!(claim(&dir).unwrap(), Claim::Only(_)));
         fs::remove_dir_all(&dir).unwrap();
     }
