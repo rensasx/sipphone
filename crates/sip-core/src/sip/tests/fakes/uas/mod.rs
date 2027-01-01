@@ -1,6 +1,7 @@
 //! A far end for calls: a phone or PBX over UDP that answers and places calls like a real one, and
 //! what the tests need around it.
 
+use crate::media::rtp::socket::{bind_udp, hear};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -126,9 +127,7 @@ impl Uas {
         uas
     }
 
-    /// One that is reached over IPv4 and IPv6 under one name. Not on Windows, where one socket does not
-    /// do both.
-    #[cfg(not(windows))]
+    /// One that is reached over IPv4 and IPv6 under one name.
     pub(crate) async fn start_dual(answer: Answer) -> Self {
         Self::start_on(Ipv6Addr::UNSPECIFIED.into(), answer).await
     }
@@ -145,7 +144,8 @@ impl Uas {
     }
 
     async fn prepare(ip: IpAddr, (audio, described): (IpAddr, IpAddr)) -> Self {
-        let sip = Arc::new(UdpSocket::bind((ip, 0)).await.expect("sip bind"));
+        let sip = bind_udp((ip, 0).into()).expect("sip bind");
+        let sip = Arc::new(UdpSocket::from_std(sip).expect("sip socket"));
         let (rtp, rtcp) = media_ports_on(audio).await;
         let port = rtp.local_addr().expect("rtp addr").port();
         let addr = sip.local_addr().expect("addr");
@@ -249,7 +249,7 @@ impl Uas {
     pub(crate) async fn media_datagram(&self) -> Vec<u8> {
         let mut buf = [0u8; 2048];
         tokio::time::timeout(WAIT, async {
-            let (n, _) = self.rtp.recv_from(&mut buf).await.expect("rtp");
+            let (n, _) = hear(&self.rtp, &mut buf).await.expect("rtp");
             buf[..n].to_vec()
         })
         .await

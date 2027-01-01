@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::DtlsCertificate;
+use crate::media::rtp::socket::hear;
 use crate::media::security::dtls::{Handshake, Identity, Role};
 
 /// Speaks until the other side has nobody to hear it.
@@ -21,7 +22,7 @@ async fn the_stream_its_keys_and_its_reports_go_on_over_the_new_socket() {
     let (session, _mic, _spk) = start_with(ours, remote, Codec::Pcmu, 0, Some((send, receive)));
 
     let mut buf = [0u8; MAX_DATAGRAM];
-    let (len, _) = timeout(WAIT, far_rtp.recv_from(&mut buf))
+    let (len, _) = timeout(WAIT, hear(&far_rtp, &mut buf))
         .await
         .unwrap()
         .unwrap();
@@ -32,7 +33,7 @@ async fn the_stream_its_keys_and_its_reports_go_on_over_the_new_socket() {
     session.replace_socket(next);
     let after = timeout(WAIT, async {
         loop {
-            let (len, from) = far_rtp.recv_from(&mut buf).await.unwrap();
+            let (len, from) = hear(&far_rtp, &mut buf).await.unwrap();
             let plain = theirs.unprotect(&buf[..len]).expect("the same keys");
             if from.port() == port {
                 return Packet::parse(&plain).unwrap();
@@ -42,7 +43,7 @@ async fn the_stream_its_keys_and_its_reports_go_on_over_the_new_socket() {
     let after = after.await.expect("audio from the new socket");
     assert_eq!(after.ssrc, before.ssrc, "the same stream");
     let reported = timeout(WAIT, async {
-        while far_rtcp.recv_from(&mut buf).await.unwrap().1.port() != port + 1 {}
+        while hear(&far_rtcp, &mut buf).await.unwrap().1.port() != port + 1 {}
     });
     reported.await.expect("a report from beside the new socket");
     session.stop().await;
@@ -60,7 +61,7 @@ async fn the_source_of_the_audio_is_learned_anew() {
     packet[..12].copy_from_slice(&[0x80, 0, 0, 1, 0, 0, 0, 160, 1, 2, 3, 4]);
     let mut buf = [0u8; MAX_DATAGRAM];
     first.send_to(&packet, at).await.unwrap();
-    timeout(WAIT, first.recv_from(&mut buf))
+    timeout(WAIT, hear(&first, &mut buf))
         .await
         .expect("found")
         .unwrap();
@@ -72,7 +73,7 @@ async fn the_source_of_the_audio_is_learned_anew() {
     session.statistics().await.unwrap();
     packet[3] = 2;
     far.send_to(&packet, at).await.unwrap();
-    timeout(WAIT, far.recv_from(&mut buf))
+    timeout(WAIT, hear(&far, &mut buf))
         .await
         .expect("found again")
         .unwrap();

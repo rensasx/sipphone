@@ -28,7 +28,6 @@ mod moved_line;
 mod names;
 mod nat64;
 mod network_change;
-#[cfg(not(windows))]
 mod other_ip_version;
 mod public_address;
 mod publication;

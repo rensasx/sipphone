@@ -2,6 +2,7 @@
 //! the small messages between the two sides of a call: the one that keeps an ICE path open, and the
 //! check that a call with DTLS but without ICE begins with (RFC 5763 section 6.7.2).
 
+use std::io;
 use std::net::SocketAddr;
 use std::time::Duration;
 
@@ -93,6 +94,9 @@ pub async fn public_address(socket: &UdpSocket, server: SocketAddr) -> SipResult
                         }
                     }
                     Ok(_) => {}
+                    // Windows says so when an earlier datagram of this socket found no listener;
+                    // the answer may be next.
+                    Err(err) if err.kind() == io::ErrorKind::ConnectionReset => {}
                     Err(err) => {
                         tracing::debug!(%err, "STUN receive error");
                         tokio::time::sleep(ATTEMPT_WAIT).await;

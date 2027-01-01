@@ -7,6 +7,7 @@ use super::super::*;
 use crate::CallEvent;
 
 const MANY: usize = 200;
+const REPEAT_INVITE: Duration = Duration::from_millis(500);
 
 #[tokio::test]
 async fn a_flood_of_calls_fills_no_more_than_the_places_there_are() {
@@ -65,8 +66,21 @@ async fn garbage_on_the_port_of_a_line_stops_nobody() {
             }
         }
     }
-    uas.invite_engine("real").await;
-    let (_, event) = next_call(&mut events).await;
+    // The system may have dropped it behind the garbage: it is repeated, as over any UDP
+    // (RFC 3261 section 17.1.1.2).
+    let heard = async {
+        loop {
+            uas.invite_engine("real").await;
+            if let Ok((_, event)) =
+                tokio::time::timeout(REPEAT_INVITE, next_call(&mut events)).await
+            {
+                return event;
+            }
+        }
+    };
+    let event = tokio::time::timeout(WAIT, heard)
+        .await
+        .expect("the call is heard");
     assert!(matches!(event, CallEvent::Incoming { .. }), "{event:?}");
     engine.shutdown().await;
 }

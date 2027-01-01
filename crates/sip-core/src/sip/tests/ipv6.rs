@@ -108,6 +108,11 @@ async fn lines_over_ipv4_and_ipv6_work_side_by_side() {
 #[tokio::test]
 async fn the_system_turns_the_name_of_a_server_into_its_address() {
     let uas = Uas::start(Answer::Accept).await;
+    let known: Vec<_> = tokio::net::lookup_host(("127.1", uas.addr.port()))
+        .await
+        .expect("the system knows the short name")
+        .collect();
+    assert!(known.contains(&uas.addr), "the system says {known:?}");
     let mut line = line_for(&uas);
     line.domain = String::from("127.1");
     line.sip_server = line.domain.clone();

@@ -1,5 +1,6 @@
 //! A server that disappears without a word, and one that does not know OPTIONS.
 
+use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::time::Duration;
@@ -29,7 +30,7 @@ async fn registrar(
     let addr = socket.local_addr().expect("addr");
     let running = tokio::spawn(async move {
         let mut buffer = [0u8; 4096];
-        while let Ok((n, from)) = socket.recv_from(&mut buffer).await {
+        while let Ok((n, from)) = hear(&socket, &mut buffer).await {
             let message = String::from_utf8_lossy(&buffer[..n]).into_owned();
             let Some(method) = message.split_whitespace().next() else {
                 continue;

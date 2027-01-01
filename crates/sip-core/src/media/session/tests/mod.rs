@@ -5,6 +5,7 @@ mod moved;
 mod rtcp;
 mod statistics;
 
+use crate::media::rtp::socket::hear;
 use std::time::{Duration, SystemTime};
 
 use super::runner::MAX_DATAGRAM;
@@ -163,10 +164,7 @@ async fn an_encrypted_session_sends_srtp_and_drops_plain_rtp() {
 
     mic_a.send(loud_frame(codec)).await.unwrap();
     let mut buf = [0u8; 512];
-    let (n, _) = timeout(WAIT, wire.recv_from(&mut buf))
-        .await
-        .unwrap()
-        .unwrap();
+    let (n, _) = timeout(WAIT, hear(&wire, &mut buf)).await.unwrap().unwrap();
     // Header (12) + one 20 ms PCMU frame (160) + 80-bit tag (10).
     assert_eq!(n, 12 + 160 + 10);
     a.stop().await;
@@ -241,7 +239,7 @@ async fn dtmf_goes_out_as_rfc4733_events_with_one_timestamp() {
             .unwrap_or(true)
             || events.iter().filter(|(_, e)| e.end).count() < 3
         {
-            let (n, _) = peer.recv_from(&mut buf).await.unwrap();
+            let (n, _) = hear(&peer, &mut buf).await.unwrap();
             let p = Packet::parse(&buf[..n]).unwrap();
             if p.payload_type == 101 {
                 let e = DtmfEvent::parse(&p.payload).unwrap();
@@ -272,10 +270,7 @@ async fn hold_stops_media_and_mute_sends_silence() {
     a.set_muted(true);
     mic.send(vec![9000; 160]).await.unwrap();
     let mut buf = [0u8; 512];
-    let (n, _) = timeout(WAIT, peer.recv_from(&mut buf))
-        .await
-        .unwrap()
-        .unwrap();
+    let (n, _) = timeout(WAIT, hear(&peer, &mut buf)).await.unwrap().unwrap();
     let p = Packet::parse(&buf[..n]).unwrap();
     assert!(
         p.payload.iter().all(|b| *b == 0xff),
@@ -284,12 +279,12 @@ async fn hold_stops_media_and_mute_sends_silence() {
 
     a.set_sending(false);
     tokio::time::sleep(Duration::from_millis(60)).await;
-    while timeout(Duration::from_millis(5), peer.recv_from(&mut buf))
+    while timeout(Duration::from_millis(5), hear(&peer, &mut buf))
         .await
         .is_ok()
     {}
     assert!(
-        timeout(Duration::from_millis(120), peer.recv_from(&mut buf))
+        timeout(Duration::from_millis(120), hear(&peer, &mut buf))
             .await
             .is_err()
     );
@@ -312,7 +307,7 @@ async fn replacing_the_audio_channels_switches_sources_without_new_rtp_stream() 
     let heard = timeout(WAIT, async {
         loop {
             new_mic_tx.send(loud.clone()).await.ok();
-            let (n, _) = peer.recv_from(&mut buf).await.unwrap();
+            let (n, _) = hear(&peer, &mut buf).await.unwrap();
             let p = Packet::parse(&buf[..n]).unwrap();
             ssrcs.insert(p.ssrc);
             if p.payload.iter().any(|b| *b != 0xff) {
@@ -347,7 +342,7 @@ async fn media_from_another_address_than_the_sdp_one_is_latched() {
     mic.send(loud_frame(codec)).await.unwrap();
 
     let mut buf = [0u8; MAX_DATAGRAM];
-    let (n, from) = timeout(WAIT, far.recv_from(&mut buf))
+    let (n, from) = timeout(WAIT, hear(&far, &mut buf))
         .await
         .expect("no RTP came back to the real media source")
         .unwrap();
@@ -399,7 +394,7 @@ async fn opus_flows_with_its_own_clock_also_for_digits() {
     let (mut stamps, mut longest, mut buf) = (Vec::new(), 0, [0u8; MAX_DATAGRAM]);
     timeout(WAIT, async {
         while stamps.len() < 30 {
-            let (len, sender) = wire.recv_from(&mut buf).await.unwrap();
+            let (len, sender) = hear(&wire, &mut buf).await.unwrap();
             let Some(packet) = Packet::parse(&buf[..len]).filter(|_| sender == a_addr) else {
                 continue;
             };
@@ -449,7 +444,7 @@ async fn somebody_deafened_gets_silence_while_the_recording_has_the_conference()
     let mut buf = [0u8; 512];
     for _ in 0..5 {
         mic.send(vec![9000; 160]).await.unwrap();
-        let received = timeout(WAIT, peer.recv_from(&mut buf)).await;
+        let received = timeout(WAIT, hear(&peer, &mut buf)).await;
         let (n, _) = received.unwrap().unwrap();
         let packet = Packet::parse(&buf[..n]).unwrap();
         assert!(packet.payload.iter().all(|b| *b == 0xff));

@@ -21,6 +21,38 @@ pub fn bind_udp(local: SocketAddr) -> io::Result<std::net::UdpSocket> {
     Ok(socket.into())
 }
 
+/// What a fake far end of the tests reads next. Windows reports here that an earlier datagram of this
+/// socket found no listener (`ConnectionReset`); a server goes on after that, and so does a fake one.
+#[cfg(test)]
+pub async fn hear(
+    socket: &tokio::net::UdpSocket,
+    buf: &mut [u8],
+) -> io::Result<(usize, SocketAddr)> {
+    loop {
+        match socket.recv_from(buf).await {
+            Err(err) if err.kind() == io::ErrorKind::ConnectionReset => {}
+            heard => return heard,
+        }
+    }
+}
+
+/// A listener of a fake server that, on `[::]`, is reached over IPv4 too, on every system.
+#[cfg(test)]
+pub fn listen(local: SocketAddr) -> io::Result<tokio::net::TcpListener> {
+    let socket = Socket::new(
+        Domain::for_address(local),
+        Type::STREAM,
+        Some(Protocol::TCP),
+    )?;
+    if local.is_ipv6() {
+        socket.set_only_v6(false)?;
+    }
+    socket.bind(&local.into())?;
+    socket.listen(128)?;
+    socket.set_nonblocking(true)?;
+    tokio::net::TcpListener::from_std(socket.into())
+}
+
 #[cfg(test)]
 mod tests {
     use std::net::{Ipv4Addr, Ipv6Addr, UdpSocket};

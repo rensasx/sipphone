@@ -1,5 +1,6 @@
 //! A line with `Transport::Auto` against registrars that take only one transport (RFC 3263).
 
+use crate::media::rtp::socket::hear;
 use std::sync::Arc;
 
 use hickory_resolver::proto::rr::RData;
@@ -161,7 +162,7 @@ async fn the_next_server_of_the_domain_takes_over() {
     let overloaded = async {
         let mut buf = [0u8; 4096];
         loop {
-            let (len, from) = busy.recv_from(&mut buf).await.expect("recv");
+            let (len, from) = hear(&busy, &mut buf).await.expect("recv");
             let request = String::from_utf8_lossy(&buf[..len]).into_owned();
             let refusal = reply(&request, PASSWORD).expect("a REGISTER");
             let refusal = refusal.replace("401 Unauthorized", "503 Service Unavailable");
@@ -215,9 +216,13 @@ async fn until_subscribed(registrar: &Registrar) {
 #[tokio::test]
 async fn a_lamp_waits_for_the_server_and_follows_it() {
     let ca = test_ca();
-    let tcp = tcp_registrar(PASSWORD, None).await;
-    let port = tcp.addr.port();
-    let udp = silent_registrar(port).await;
+    // Windows keeps some ports from UDP alone, so another one is taken until both are free.
+    let (tcp, udp) = loop {
+        let tcp = tcp_registrar(PASSWORD, None).await;
+        if let Some(udp) = silent_registrar(tcp.addr.port()).await {
+            break (tcp, udp);
+        }
+    };
     let mut line = auto_line(&tcp);
     line.domain = String::from("127.0.0.1");
     let (engine, mut events) = client_with_pins(&ca.pem, vec![]);

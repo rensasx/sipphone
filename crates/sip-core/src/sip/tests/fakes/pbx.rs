@@ -1,5 +1,6 @@
 //! A PBX with BLF: answers SUBSCRIBE with Digest auth and pushes dialog-info NOTIFYs.
 
+use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -202,7 +203,7 @@ impl FakePbx {
         );
         tokio::spawn(async move {
             let mut buf = vec![0u8; 8192];
-            while let Ok((len, from)) = socket.recv_from(&mut buf).await {
+            while let Ok((len, from)) = hear(&socket, &mut buf).await {
                 let message = String::from_utf8_lossy(&buf[..len]).into_owned();
                 if message.starts_with("SIP/2.0") {
                     // The engine's answer to one of our NOTIFYs.

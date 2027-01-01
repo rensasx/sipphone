@@ -1,5 +1,6 @@
 //! Digest answers with the SHA hashes (RFC 7616, RFC 8760).
 
+use crate::media::rtp::socket::hear;
 use std::num::NonZeroU16;
 
 use sha2::{Digest, Sha256};
@@ -28,7 +29,7 @@ async fn registrar(hashes: &'static [&'static str]) -> SocketAddr {
     let addr = socket.local_addr().expect("addr");
     tokio::spawn(async move {
         let mut buf = vec![0u8; 8192];
-        while let Ok((len, from)) = socket.recv_from(&mut buf).await {
+        while let Ok((len, from)) = hear(&socket, &mut buf).await {
             let request = String::from_utf8_lossy(&buf[..len]).into_owned();
             let answer = match header(&request, "Authorization") {
                 None => {

@@ -1,5 +1,6 @@
 //! The server on sockets of this device: one port for UDP, TCP or TLS, and the one it lends.
 
+use crate::media::rtp::socket::hear;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -185,14 +186,14 @@ async fn serve(
     };
     loop {
         let (data, from) = tokio::select! {
-            Ok((len, from)) = front.recv_from(&mut buf) => {
+            Ok((len, from)) = hear(&front, &mut buf) => {
                 if is_deaf {
                     continue;
                 }
                 (Some(buf[..len].to_vec()), from)
             }
             Some((from, data)) = streams.recv() => (data, from),
-            Ok((len, from)) = relay.recv_from(&mut far_buf) => {
+            Ok((len, from)) = hear(&relay, &mut far_buf) => {
                 let out = {
                     let mut server = server.lock().expect("the server");
                     let out = server.peer_sent(&far_buf[..len], from, Instant::now());

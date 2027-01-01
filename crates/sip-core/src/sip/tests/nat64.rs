@@ -2,6 +2,7 @@
 //! is translated on the way. Here the server is on `::1`, which stands for its address `0.0.0.1`: the
 //! prefix of this network is `::/96`.
 
+use crate::media::rtp::socket::hear;
 use std::net::{Ipv4Addr, SocketAddr};
 
 use tokio::net::UdpSocket;
@@ -157,7 +158,7 @@ async fn a_stun_server_tells_the_whole_address_behind_the_nat64() {
     let at = server.local_addr().expect("addr").to_string();
     tokio::spawn(async move {
         let mut buf = [0u8; 512];
-        while let Ok((len, from)) = server.recv_from(&mut buf).await {
+        while let Ok((len, from)) = hear(&server, &mut buf).await {
             let answer = stun::answer(&buf[..len], outside).expect("a question");
             server.send_to(&answer, from).await.expect("sent");
         }

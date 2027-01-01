@@ -1,6 +1,7 @@
 //! Sessions whose keys are made on their own socket.
 
 use super::*;
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::certificate::Fingerprint;
 use crate::media::security::dtls::{Identity, Role};
 use crate::media::session::Security;
@@ -89,7 +90,7 @@ async fn the_wrong_certificate_ends_the_call_and_nothing_is_ever_sent_in_the_cle
     let mut theirs = handshake(server, Role::Server, of_client);
     let mut buf = [0u8; MAX_DATAGRAM];
     while a.failure().is_none() {
-        let received = timeout(Duration::from_millis(200), far.recv_from(&mut buf)).await;
+        let received = timeout(Duration::from_millis(200), hear(&far, &mut buf)).await;
         let Ok(Ok((len, _))) = received else { continue };
         assert!(
             (20..=63).contains(&buf[0]),

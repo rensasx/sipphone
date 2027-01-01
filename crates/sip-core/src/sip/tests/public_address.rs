@@ -1,6 +1,7 @@
 //! The router gets another public address while ours stays the same. Only the server can tell, with
 //! `received` and `rport` in its answers.
 
+use crate::media::rtp::socket::hear;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -77,7 +78,7 @@ async fn open_registrar(shows: fn(&str, usize) -> u16) -> (SocketAddr, Requests)
     let requests = Arc::clone(&seen);
     tokio::spawn(async move {
         let mut buffer = [0u8; 4096];
-        while let Ok((n, from)) = socket.recv_from(&mut buffer).await {
+        while let Ok((n, from)) = hear(&socket, &mut buffer).await {
             let message = String::from_utf8_lossy(&buffer[..n]).into_owned();
             let method = method_of(&message).to_owned();
             let before = {

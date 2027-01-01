@@ -1,6 +1,7 @@
 //! Calls whose audio gets through only over a TURN server: the far end hears nothing that comes from
 //! anywhere else.
 
+use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -93,7 +94,7 @@ impl FarEnd {
                 for (datagram, to) in self.ice.advance(Instant::now()) {
                     self.socket.send_to(&datagram, to.far).await.expect("sent");
                 }
-                let next = self.socket.recv_from(&mut buf);
+                let next = hear(&self.socket, &mut buf);
                 let next = tokio::time::timeout(Duration::from_millis(10), next).await;
                 let Ok(Ok((len, from))) = next else { continue };
                 if from != self.relayed && !self.is_open {

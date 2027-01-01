@@ -1,6 +1,7 @@
 //! Calls whose keys are made on the media port (DTLS-SRTP, RFC 5763): both directions, a hold, and
 //! everything that has to be refused.
 
+use crate::media::rtp::socket::hear;
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
@@ -72,7 +73,7 @@ async fn shake_and_listen(
                     return (keys, heard);
                 }
                 let next =
-                    tokio::time::timeout(Duration::from_millis(100), socket.recv_from(&mut buf));
+                    tokio::time::timeout(Duration::from_millis(100), hear(&socket, &mut buf));
                 let Ok(Ok((len, from))) = next.await else {
                     break;
                 };
@@ -212,7 +213,7 @@ async fn a_far_end_with_another_certificate_loses_the_call() {
             for datagram in out.drain(..) {
                 socket.send_to(&datagram, to).await.unwrap();
             }
-            let (len, from) = socket.recv_from(&mut buf).await.unwrap();
+            let (len, from) = hear(&socket, &mut buf).await.unwrap();
             if from != to.into() || is_check(&buf[..len]) {
                 continue;
             }

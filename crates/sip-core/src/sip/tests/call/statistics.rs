@@ -1,5 +1,6 @@
 //! Detailed statistics of a call: sent only when asked for, at the asked interval.
 
+use crate::media::rtp::socket::hear;
 use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -177,7 +178,7 @@ async fn a_report_tells_the_address_on_the_device_from_the_one_outside() {
     let at = server.local_addr().expect("addr").to_string();
     tokio::spawn(async move {
         let mut buf = [0u8; 512];
-        while let Ok((len, from)) = server.recv_from(&mut buf).await {
+        while let Ok((len, from)) = hear(&server, &mut buf).await {
             let answer = stun::answer(&buf[..len], outside).expect("a question");
             server.send_to(&answer, from).await.expect("sent");
         }

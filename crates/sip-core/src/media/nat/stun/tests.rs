@@ -1,4 +1,5 @@
 use super::*;
+use crate::media::rtp::socket::hear;
 
 /// RFC 5769 section 2.2: a response with SOFTWARE, XOR-MAPPED-ADDRESS, MESSAGE-INTEGRITY and
 /// FINGERPRINT.
@@ -61,8 +62,8 @@ async fn a_server_that_answers_the_second_time_tells_our_address() {
     let at = server.local_addr().unwrap();
     tokio::spawn(async move {
         let mut buf = [0u8; 64];
-        server.recv_from(&mut buf).await.unwrap();
-        let (len, from) = server.recv_from(&mut buf).await.unwrap();
+        hear(&server, &mut buf).await.unwrap();
+        let (len, from) = hear(&server, &mut buf).await.unwrap();
         assert_eq!((len, &buf[..2]), (20, &[0u8, 1][..]));
         let id = buf[8..20].try_into().unwrap();
         let value = [0, 1, 0x1f, 0x90, 203, 0, 113, 7];
@@ -147,4 +148,31 @@ fn a_check_that_is_not_whole_is_not_answered() {
     let mut cut = whole;
     cut[23] = 9;
     assert!(super::answer(&cut, from).is_none());
+}
+
+/// On Windows a datagram that found no listener comes back as an error of the next read. It must not
+/// cost the attempt: the server is asked once.
+#[tokio::test]
+async fn an_error_before_the_answer_costs_no_attempt() {
+    let server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let ours = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let at = server.local_addr().unwrap();
+    let nobody = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let gone = nobody.local_addr().unwrap();
+    drop(nobody);
+    ours.send_to(b"anybody?", gone).await.unwrap();
+    let asked = tokio::spawn(async move {
+        let mut buf = [0u8; 64];
+        let (_, from) = hear(&server, &mut buf).await.unwrap();
+        let id = buf[8..20].try_into().unwrap();
+        let value = [0, 1, 0x1f, 0x90, 203, 0, 113, 7];
+        let sent = server
+            .send_to(&answer(id, MAPPED_ADDRESS, &value), from)
+            .await;
+        sent.unwrap();
+        let again = tokio::time::timeout(ATTEMPT_WAIT, hear(&server, &mut buf)).await;
+        assert!(again.is_err(), "asked again");
+    });
+    public_address(&ours, at).await.unwrap();
+    asked.await.unwrap();
 }

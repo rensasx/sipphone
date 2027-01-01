@@ -1,6 +1,7 @@
 //! Everything a line has open when the device moves to another network: the registration, a lamp and
 //! a call go on over the new connection and name it, and the old one is closed.
 
+use crate::media::rtp::socket::listen;
 use std::net::{IpAddr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -9,7 +10,6 @@ use std::time::Duration;
 
 use futures_util::{SinkExt as _, StreamExt as _};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpListener;
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio_rustls::TlsAcceptor;
 use tokio_tungstenite::accept_hdr_async;
@@ -22,7 +22,6 @@ use super::{
     AUTH_ID, Commands as _, PASSWORD, SipClient, TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS, WAIT,
     header, plain_line, reply, test_ca, test_config, tls_acceptor_for,
 };
-#[cfg(not(windows))]
 use crate::config::simulated_network::{Kind, SimulatedNetwork};
 use crate::{
     CallEvent, EngineConfig, NetworkBackend, RegistrationState, SipCommand, SipEvent, SipLine,
@@ -148,7 +147,7 @@ impl Pbx {
     async fn start_on(ip: IpAddr, transport: Transport) -> Self {
         let ca = test_ca();
         let (acceptor, _) = tls_acceptor_for(&ca, NAME);
-        let listener = TcpListener::bind((ip, 0)).await.expect("bind");
+        let listener = listen((ip, 0).into()).expect("bind");
         let pbx = listener.local_addr().expect("address");
         let seen = Arc::new(Seen::default());
         let shared = Arc::clone(&seen);
@@ -270,7 +269,6 @@ async fn everything_moves(ip: IpAddr, transport: Transport, name: &str) {
 }
 
 /// From a network with IPv4 only to one with IPv6 only, for a server with both kinds of address.
-#[cfg(not(windows))]
 async fn everything_moves_to_ipv6(transport: Transport, name: &str) {
     let pbx = Pbx::start_on(std::net::Ipv6Addr::UNSPECIFIED.into(), transport).await;
     let network = SimulatedNetwork::new(Kind::Ipv4);
@@ -350,19 +348,16 @@ async fn everything_moves_to_the_new_websocket_over_ipv6() {
     everything_moves(V6, Transport::Wss, "WSS").await;
 }
 
-#[cfg(not(windows))]
 #[tokio::test]
 async fn everything_moves_from_ipv4_to_ipv6_over_tcp() {
     everything_moves_to_ipv6(Transport::Tcp, "TCP").await;
 }
 
-#[cfg(not(windows))]
 #[tokio::test]
 async fn everything_moves_from_ipv4_to_ipv6_over_tls() {
     everything_moves_to_ipv6(Transport::Tls, "TLS").await;
 }
 
-#[cfg(not(windows))]
 #[tokio::test]
 async fn everything_moves_from_ipv4_to_ipv6_over_a_websocket() {
     everything_moves_to_ipv6(Transport::Wss, "WSS").await;

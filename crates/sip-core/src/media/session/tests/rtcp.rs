@@ -1,11 +1,12 @@
 //! RTCP between two sessions: reports, round trip and goodbye.
 
 use super::*;
+use crate::media::rtp::socket::hear;
 
 async fn ssrc_heard_on(rtp: &UdpSocket) -> u32 {
     let mut buf = [0u8; MAX_DATAGRAM];
     loop {
-        let (len, _) = timeout(WAIT, rtp.recv_from(&mut buf))
+        let (len, _) = timeout(WAIT, hear(rtp, &mut buf))
             .await
             .expect("the session sends audio")
             .unwrap();
@@ -53,7 +54,7 @@ async fn rtcp_reports_cross_and_give_the_round_trip() {
 
     // The session's own report comes to the RTCP port next to the far end's RTP port.
     let mut buf = [0u8; MAX_DATAGRAM];
-    let (len, _) = timeout(WAIT, far_rtcp.recv_from(&mut buf))
+    let (len, _) = timeout(WAIT, hear(&far_rtcp, &mut buf))
         .await
         .expect("a report")
         .unwrap();
@@ -84,7 +85,7 @@ async fn stopping_says_goodbye() {
     let mut buf = [0u8; MAX_DATAGRAM];
     let mut last = Vec::new();
     while let Ok(Ok((len, _))) =
-        timeout(Duration::from_millis(300), far_rtcp.recv_from(&mut buf)).await
+        timeout(Duration::from_millis(300), hear(&far_rtcp, &mut buf)).await
     {
         last = buf[..len].to_vec();
     }
@@ -108,7 +109,7 @@ async fn an_encrypted_call_sends_and_accepts_only_srtcp() {
     let ssrc = ssrc_heard_on(&far_rtp).await;
 
     let mut buf = [0u8; MAX_DATAGRAM];
-    let (len, _) = timeout(WAIT, far_rtcp.recv_from(&mut buf))
+    let (len, _) = timeout(WAIT, hear(&far_rtcp, &mut buf))
         .await
         .expect("a report")
         .unwrap();

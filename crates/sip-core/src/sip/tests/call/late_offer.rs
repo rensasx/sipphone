@@ -1,5 +1,6 @@
 //! INVITEs without SDP: the engine offers in its 200 and takes the answer from the ACK.
 
+use crate::media::rtp::socket::hear;
 use tokio::net::UdpSocket;
 
 use super::super::WAIT;
@@ -59,7 +60,7 @@ async fn reinvite_without_sdp(uas: &Uas, invite: &str) -> (u32, String) {
 /// The next packet that arrives at this socket.
 async fn packet_at(socket: &UdpSocket) -> Packet {
     let mut buf = [0u8; 2048];
-    let (len, _) = tokio::time::timeout(WAIT, socket.recv_from(&mut buf))
+    let (len, _) = tokio::time::timeout(WAIT, hear(socket, &mut buf))
         .await
         .expect("audio at the new address")
         .expect("rtp");

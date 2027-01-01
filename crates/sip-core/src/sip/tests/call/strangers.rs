@@ -1,6 +1,7 @@
 //! What somebody who is not the PBX can get from the engine: no digest of the password, no open
 //! microphone, no call to another place.
 
+use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, SocketAddr};
 use std::time::Duration;
 
@@ -13,7 +14,7 @@ const SILENCE: Duration = Duration::from_millis(700);
 
 async fn heard(socket: &UdpSocket, wait: Duration) -> Option<(String, SocketAddr)> {
     let mut buf = [0u8; 4096];
-    let (n, from) = tokio::time::timeout(wait, socket.recv_from(&mut buf))
+    let (n, from) = tokio::time::timeout(wait, hear(socket, &mut buf))
         .await
         .ok()?
         .expect("recv");

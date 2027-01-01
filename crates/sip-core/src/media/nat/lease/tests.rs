@@ -1,5 +1,6 @@
 //! Our side against servers on real sockets.
 
+use crate::media::rtp::socket::hear;
 use std::sync::Arc;
 
 use tokio::net::UdpSocket;
@@ -45,7 +46,7 @@ async fn talks(turn: &RunningTurn, lease: Lease) {
     let talk = async {
         loop {
             tokio::select! {
-                Ok((len, from)) = far.recv_from(&mut far_buf) => {
+                Ok((len, from)) = hear(&far, &mut far_buf) => {
                     assert_eq!((&far_buf[..len], from), (&b"hello"[..], relayed));
                     far.send_to(b"you too", from).await.expect("sent");
                 }
@@ -254,7 +255,7 @@ async fn while_the_call_rings_the_ways_are_kept_and_early_datagrams_wait() {
         stun.send_to(b"check", ours).await.expect("sent");
         let mut buf = [0u8; 100];
         for _ in 0..3 {
-            stun.recv_from(&mut buf).await.expect("asked");
+            hear(&stun, &mut buf).await.expect("asked");
             stun.send_to(b"answer", ours).await.expect("sent");
         }
     };

@@ -1,5 +1,6 @@
 //! What a line tells the PBX about itself (RFC 3903), on the wire.
 
+use crate::media::rtp::socket::hear;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -46,7 +47,7 @@ impl Compositor {
         tokio::spawn(async move {
             let mut buf = vec![0u8; 8192];
             let mut tags = 0;
-            while let Ok((len, from)) = socket.recv_from(&mut buf).await {
+            while let Ok((len, from)) = hear(&socket, &mut buf).await {
                 let request = String::from_utf8_lossy(&buf[..len]).into_owned();
                 let answer = if !request.starts_with("PUBLISH ") {
                     reply(&request, PASSWORD)

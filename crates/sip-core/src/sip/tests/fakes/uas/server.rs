@@ -1,5 +1,6 @@
 //! What the fake far end answers to each request of the engine.
 
+use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 
@@ -108,7 +109,7 @@ impl Server {
 
     pub(super) async fn run(mut self) {
         let mut buf = vec![0u8; 4096];
-        while let Ok((n, from)) = self.sip.recv_from(&mut buf).await {
+        while let Ok((n, from)) = hear(&self.sip, &mut buf).await {
             // The media of another test may stray here; it must not pass for the engine.
             if !buf[..n].first().is_some_and(u8::is_ascii_uppercase) {
                 continue;

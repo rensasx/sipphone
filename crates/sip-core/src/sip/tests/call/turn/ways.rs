@@ -4,6 +4,7 @@ use super::super::super::{test_ca, tls_acceptor};
 use super::*;
 use crate::media::nat::fake_turn::Front;
 use crate::media::nat::stun;
+use crate::media::rtp::socket::hear;
 use crate::{OutsideAddress, SeenBy};
 
 fn heard(datagram: &[u8]) -> Option<Packet> {
@@ -157,7 +158,7 @@ async fn a_silent_server_is_not_asked_by_the_next_call() {
 async fn answer_stun(server: UdpSocket, outside: SocketAddr, count: &std::sync::Mutex<usize>) {
     let mut buf = [0u8; 512];
     loop {
-        let (len, from) = server.recv_from(&mut buf).await.expect("a question");
+        let (len, from) = hear(&server, &mut buf).await.expect("a question");
         // A TURN server answers this one as well; it is not asked for an address here.
         if let Some(answer) = stun::answer(&buf[..len], outside) {
             *count.lock().expect("the count") += 1;

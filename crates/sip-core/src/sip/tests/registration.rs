@@ -1,5 +1,6 @@
 //! REGISTER on the wire: a fake registrar speaks SIP over UDP, TCP and TLS to the real engine.
 
+use crate::media::rtp::socket::hear;
 use std::num::NonZeroU16;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
@@ -8,7 +9,7 @@ use super::*;
 
 async fn serve_udp(socket: UdpSocket, seen: Seen, password: String) {
     let mut buf = vec![0u8; 8192];
-    while let Ok((len, from)) = socket.recv_from(&mut buf).await {
+    while let Ok((len, from)) = hear(&socket, &mut buf).await {
         let request = String::from_utf8_lossy(&buf[..len]).into_owned();
         seen.lock().expect("seen").push(request.clone());
         if let Some(response) = reply(&request, &password)
@@ -58,20 +59,20 @@ impl Registrar {
     }
 }
 
-/// Hears everything on this port and answers nothing.
-pub(super) async fn silent_registrar(port: u16) -> Registrar {
-    let socket = UdpSocket::bind(("127.0.0.1", port)).await.expect("bind");
+/// Hears all on this port and answers nothing; `None` when the port is not free for UDP.
+pub(super) async fn silent_registrar(port: u16) -> Option<Registrar> {
+    let socket = UdpSocket::bind(("127.0.0.1", port)).await.ok()?;
     let addr = socket.local_addr().expect("addr");
     let seen = Seen::default();
     let heard = Arc::clone(&seen);
     tokio::spawn(async move {
         let mut buf = vec![0u8; 8192];
-        while let Ok((len, _)) = socket.recv_from(&mut buf).await {
+        while let Ok((len, _)) = hear(&socket, &mut buf).await {
             let request = String::from_utf8_lossy(&buf[..len]).into_owned();
             heard.lock().expect("seen").push(request);
         }
     });
-    Registrar { addr, seen }
+    Some(Registrar { addr, seen })
 }
 
 pub(super) async fn udp_registrar(password: &str) -> Registrar {
@@ -398,7 +399,7 @@ async fn registers_with_sha256_and_auth_int_challenge() {
     let log = Arc::clone(&seen);
     tokio::spawn(async move {
         let mut buf = [0u8; 4096];
-        while let Ok((len, from)) = socket.recv_from(&mut buf).await {
+        while let Ok((len, from)) = hear(&socket, &mut buf).await {
             let msg = String::from_utf8_lossy(&buf[..len]).into_owned();
             if !msg.starts_with("REGISTER ") {
                 continue;

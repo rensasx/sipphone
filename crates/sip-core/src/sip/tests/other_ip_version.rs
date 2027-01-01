@@ -2,6 +2,7 @@
 //! Wi-Fi to a mobile network. The far end is a real IPv4 server, or one with both kinds of address. The
 //! NAT64 is the OS: `::ffff:127.0.0.1` stands for `127.0.0.1`.
 
+use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
@@ -112,7 +113,7 @@ impl Phone {
             loop {
                 let mut datagram = [0u8; 2048];
                 let socket = self.uas.rtp_socket();
-                let (len, from) = socket.recv_from(&mut datagram).await.expect("a datagram");
+                let (len, from) = hear(&socket, &mut datagram).await.expect("a datagram");
                 if from.port() != port {
                     continue;
                 }
@@ -270,7 +271,7 @@ async fn the_stun_server_is_asked_from_the_new_socket() {
         |port: u16| SocketAddr::new("198.51.100.8".parse().expect("an address"), port ^ 1);
     tokio::spawn(async move {
         let mut buf = [0u8; 512];
-        while let Ok((len, from)) = server.recv_from(&mut buf).await {
+        while let Ok((len, from)) = hear(&server, &mut buf).await {
             let answer = stun::answer(&buf[..len], outside(from.port())).expect("a question");
             server.send_to(&answer, from).await.expect("sent");
         }
