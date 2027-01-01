@@ -1,4 +1,4 @@
-//! Audio devices, ringtones and recording playback (`cpal` on desktop, OS routing on mobile).
+//! Audio devices, ringtones and recording playback.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -10,6 +10,7 @@ use crate::{AppResult, Ringtone};
 mod desktop;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 mod mobile;
+mod native;
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 use desktop as os;
@@ -41,7 +42,7 @@ impl Player {
         start(self.ringtone.next(), move |turn| {
             for speaker in places.devices(&enumerate_audio_devices().outputs) {
                 start(turn.clone(), move |turn| {
-                    os::play_ringtone(ringtone, &speaker, turn)
+                    native::play_ringtone(ringtone, &speaker, turn)
                 });
             }
             Ok(())
@@ -51,7 +52,7 @@ impl Player {
     /// Plays a WAV file made by the recorder.
     pub fn play_recording(&self, path: String, speaker: String) {
         start(self.recording.next(), move |turn| {
-            os::play_recording(&path, &speaker, turn)
+            native::play_recording(&path, &speaker, turn)
         });
     }
 

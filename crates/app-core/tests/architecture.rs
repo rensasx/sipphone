@@ -35,7 +35,7 @@ fn state_and_models_stay_free_of_io() {
         "crate::headset_log",
         "crate::runtime",
         "rusqlite::",
-        "keyring::",
+        "keyring_core::",
         "std::fs",
         "cpal::",
         "tokio::",

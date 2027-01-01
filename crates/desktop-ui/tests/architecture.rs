@@ -42,7 +42,7 @@ fn ui_stays_pure_of_backend_app_io_and_direct_sip_core() {
             "crate::app",
             "sip_core::",
             "rusqlite::",
-            "keyring::",
+            "keyring_core::",
             "std::fs",
             "cpal::",
             "rfd::",

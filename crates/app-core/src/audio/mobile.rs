@@ -1,8 +1,7 @@
 //! Mobile (iOS/Android): the OS routes the microphone and speaker (CallKit / AudioManager).
-//! Previews and recording playback are not built there yet.
+//! There is no list of devices to choose from: these are the routes the shell offers.
 
-use super::{AudioInventory, Turn};
-use crate::{AppResult, Ringtone};
+use super::AudioInventory;
 
 pub fn enumerate_audio_devices() -> AudioInventory {
     AudioInventory {
@@ -15,12 +14,4 @@ pub fn enumerate_audio_devices() -> AudioInventory {
         ],
         is_mobile_routing: true,
     }
-}
-
-pub(super) fn play_ringtone(_ringtone: Ringtone, _speaker: &str, _turn: &Turn) -> AppResult<()> {
-    Ok(())
-}
-
-pub(super) fn play_recording(_path: &str, _speaker: &str, _turn: &Turn) -> AppResult<()> {
-    Ok(())
 }

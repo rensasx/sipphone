@@ -26,6 +26,7 @@ const OS_ONLY: &[&str] = &[
     "zbus::",
     "cpal::",
     "hidapi::",
+    "keyring_store::",
     "rfd::",
     "tray_icon::",
     "rustls_native_certs::",

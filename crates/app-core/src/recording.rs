@@ -28,9 +28,6 @@ struct Recording {
     resumed_at: Vec<u32>,
 }
 
-/// Subfolder created inside the OS user folder that holds the recordings.
-const RECORDINGS_SUBDIR: &str = sip_core::APP_NAME;
-
 /// Where recordings go: the folder the user chose, or else the usual one of this OS.
 #[derive(Debug, Clone, Default)]
 pub struct RecordingFolder {
@@ -62,7 +59,7 @@ impl RecordingFolder {
 fn os_recordings_dir() -> Option<PathBuf> {
     let user = directories::UserDirs::new()?;
     let dir = user.audio_dir().or_else(|| user.document_dir())?;
-    Some(dir.join(RECORDINGS_SUBDIR))
+    Some(dir.join(sip_core::APP_NAME))
 }
 
 /// Mobile apps are sandboxed: recordings stay in the app's own data folder.

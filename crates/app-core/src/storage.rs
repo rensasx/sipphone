@@ -1,4 +1,4 @@
-//! The data folder of one app: `config.toml`, `lines.toml`, `contacts.json`, OS Keychain (`keyring`) secrets, and TOML export/import.
+//! The data folder of one app: `config.toml`, `lines.toml`, `contacts.json`, OS Keychain (`keyring-core`) secrets, and TOML export/import.
 
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -23,6 +23,7 @@ use crate::{
     Contact, ExportBundle, Failure, LineId, Notice, PersistedConfig, PersistedLines, StoredFile,
 };
 
+mod keychain;
 mod secrets;
 
 use secrets::{FileSecrets, lines_toml, secrets_in_file};

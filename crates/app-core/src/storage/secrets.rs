@@ -2,9 +2,11 @@
 
 use std::collections::HashMap;
 
+use keyring_core::Entry;
 use tracing::warn;
 use zeroize::Zeroizing;
 
+use super::keychain;
 use crate::{AppError, AppResult, LineId, PersistedLines, SipLine};
 
 const KEYRING_SERVICE: &str = sip_core::APP_NAME;
@@ -44,12 +46,12 @@ impl SecretKind {
         }
     }
 
-    fn keyring_entry(self, line_id: LineId) -> AppResult<keyring::Entry> {
+    fn keyring_entry(self, line_id: LineId) -> AppResult<Entry> {
         let name = match self {
             Self::Sip => format!("line-{line_id}"),
             Self::Turn => format!("line-{line_id}-turn"),
         };
-        keyring::Entry::new(KEYRING_SERVICE, &name).map_err(in_keyring)
+        keychain::entry(KEYRING_SERVICE, &name).map_err(in_keyring)
     }
 }
 
@@ -61,7 +63,7 @@ pub(crate) struct LineSecret {
     pub text: Zeroizing<String>,
 }
 
-fn in_keyring(err: keyring::Error) -> AppError {
+fn in_keyring(err: keyring_core::Error) -> AppError {
     AppError::Keyring(err.to_string())
 }
 
@@ -152,7 +154,7 @@ pub(super) fn forget(line_id: LineId) -> AppResult<()> {
         let deleted =
             kind.keyring_entry(line_id)
                 .and_then(|entry| match entry.delete_credential() {
-                    Err(keyring::Error::NoEntry) => Ok(()),
+                    Err(keyring_core::Error::NoEntry) => Ok(()),
                     deleted => deleted.map_err(in_keyring),
                 });
         if let Err(err) = deleted {
