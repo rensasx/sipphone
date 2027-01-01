@@ -4,9 +4,11 @@
 //!
 //! The OS holds the lock and drops it however the app ends, so a crash never locks the user out.
 //! The request goes through a port of this computer only, because every OS has that; its number is
-//! in a file beside the lock.
+//! in a file beside the lock, with a key that only this user can read and every request must bear, or
+//! another user of the computer could have the app quit.
 
 use std::fs::{self, File, TryLockError};
+use std::hash::{BuildHasher, RandomState};
 use std::io::{self, Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::Path;
@@ -22,6 +24,9 @@ const PORT_FILE: &str = "instance.port";
 const SHOW_REQUEST: &[u8; REQUEST_LEN] = b"show the window of the softphone\n";
 const QUIT_REQUEST: &[u8; REQUEST_LEN] = b"quit, so the setup may go ahead!\n";
 const REQUEST_LEN: usize = 33;
+/// The key, in hexadecimal digits, and a whole request: the key and what is asked.
+const KEY_LEN: usize = 32;
+const MESSAGE_LEN: usize = KEY_LEN + REQUEST_LEN;
 /// How long a quit may take: the app hangs up and unregisters first.
 const QUIT_TIMEOUT: Duration = Duration::from_secs(20);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
@@ -105,20 +110,22 @@ pub fn ask_to_quit(data_dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Another app was asked to make this one quit since the last call.
+/// Another app asked this one to quit since the last call.
 pub fn take_quit_asked() -> bool {
     QUIT_ASKED.swap(false, Ordering::AcqRel)
 }
 
 fn listen(port_file: &Path) -> io::Result<()> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
-    fs::write(port_file, listener.local_addr()?.port().to_string())?;
+    let key = new_key();
+    let port = listener.local_addr()?.port();
+    write_private(port_file, &format!("{port} {key}"))?;
     // Sleeps in `accept` until somebody connects.
     thread::Builder::new()
         .name(String::from("single-instance"))
         .spawn(move || {
             for stream in listener.incoming() {
-                match stream.and_then(|stream| read_request(&stream)) {
+                match stream.and_then(|stream| read_request(&stream, &key)) {
                     Ok(Some(requested)) => {
                         requested.store(true, Ordering::Release);
                         wake();
@@ -135,30 +142,54 @@ fn listen(port_file: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// The flag of what was asked for, if anything known was.
-fn read_request(mut stream: &TcpStream) -> io::Result<Option<&'static AtomicBool>> {
+/// Unpredictable to others: the standard library seeds its hashers from the random of the OS.
+fn new_key() -> String {
+    let word = || RandomState::new().hash_one(0u8);
+    format!("{:016x}{:016x}", word(), word())
+}
+
+/// Writes a new file that only this user can read.
+fn write_private(path: &Path, text: &str) -> io::Result<()> {
+    // Anew, so that a file left by an older version does not keep its permissions.
+    match fs::remove_file(path) {
+        Ok(()) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    let mut options = File::options();
+    options.write(true).create_new(true);
+    // On Windows the folder of the user's data is closed to other users already.
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(path)?.write_all(text.as_bytes())
+}
+
+/// The flag of what was asked for, if anything known was, with our key.
+fn read_request(mut stream: &TcpStream, key: &str) -> io::Result<Option<&'static AtomicBool>> {
     // For the whole request: whoever sends one byte at a time must not keep the next one waiting.
     let until = Instant::now() + REQUEST_TIMEOUT;
-    let mut request = [0; REQUEST_LEN];
+    let mut message = [0; MESSAGE_LEN];
     let mut heard = 0;
-    while heard < request.len() {
+    while heard < message.len() {
         let left = until.saturating_duration_since(Instant::now());
         if left.is_zero() {
             return Err(io::Error::from(io::ErrorKind::TimedOut));
         }
         stream.set_read_timeout(Some(left))?;
-        match stream.read(&mut request[heard..])? {
+        match stream.read(&mut message[heard..])? {
             0 => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
             more => heard += more,
         }
     }
-    let requested = match &request {
-        SHOW_REQUEST => &SHOW_REQUESTED,
-        QUIT_REQUEST => &QUIT_ASKED,
+    let (theirs, request) = message.split_at(KEY_LEN);
+    let requested = match request {
+        _ if theirs != key.as_bytes() => return Ok(None),
+        asked if asked == SHOW_REQUEST => &SHOW_REQUESTED,
+        asked if asked == QUIT_REQUEST => &QUIT_ASKED,
         _ => return Ok(None),
     };
     // The answer tells the second app that this port is still ours.
-    stream.write_all(&request)?;
+    stream.write_all(&message)?;
     Ok(Some(requested))
 }
 
@@ -177,21 +208,32 @@ fn ask(port_file: &Path, request: &[u8; REQUEST_LEN]) -> io::Result<()> {
 }
 
 fn ask_once(port_file: &Path, request: &[u8; REQUEST_LEN]) -> io::Result<()> {
-    let port: u16 = fs::read_to_string(port_file)?
-        .trim()
-        .parse()
-        .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
+    let (port, key) = read_port_file(port_file)?;
+    let message = [key.as_bytes(), request].concat();
     let address = (Ipv4Addr::LOCALHOST, port).into();
     let mut stream = TcpStream::connect_timeout(&address, REQUEST_TIMEOUT)?;
     stream.set_read_timeout(Some(REQUEST_TIMEOUT))?;
     stream.set_write_timeout(Some(REQUEST_TIMEOUT))?;
-    stream.write_all(request)?;
-    let mut answer = [0; REQUEST_LEN];
+    stream.write_all(&message)?;
+    let mut answer = [0; MESSAGE_LEN];
     stream.read_exact(&mut answer)?;
-    if answer == *request {
+    if answer[..] == message[..] {
         Ok(())
     } else {
         Err(io::Error::from(io::ErrorKind::InvalidData))
+    }
+}
+
+/// The port of the running app and its key.
+fn read_port_file(port_file: &Path) -> io::Result<(u16, String)> {
+    let text = fs::read_to_string(port_file)?;
+    let mut words = text.split_whitespace();
+    match (
+        words.next().and_then(|port| port.parse().ok()),
+        words.next(),
+    ) {
+        (Some(port), Some(key)) => Ok((port, key.to_owned())),
+        _ => Err(io::Error::from(io::ErrorKind::InvalidData)),
     }
 }
 
@@ -223,10 +265,13 @@ mod tests {
         assert!(!take_show_requested());
 
         // A stranger on the port changes nothing, and the app still listens afterwards.
-        let port: u16 = fs::read_to_string(dir.join(PORT_FILE))
-            .unwrap()
-            .parse()
-            .unwrap();
+        let (port, key) = read_port_file(&dir.join(PORT_FILE)).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(dir.join(PORT_FILE)).unwrap().permissions();
+            assert_eq!(mode.mode() & 0o777, 0o600);
+        }
         let mut stranger = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
         stranger
             .write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
@@ -234,12 +279,20 @@ mod tests {
         assert!(stranger.read_exact(&mut [0; 1]).is_err());
         assert!(!take_show_requested());
 
+        // Nor does the right request with another key.
+        let mut guesser = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
+        guesser
+            .write_all(&[[b'0'; KEY_LEN].as_slice(), QUIT_REQUEST].concat())
+            .unwrap();
+        assert!(guesser.read_exact(&mut [0; 1]).is_err());
+        assert!(!take_quit_asked());
+
         // Neither does one that sends the right words, but one byte at a time.
         let mut slow = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
         let sending = thread::spawn(move || {
             let started = Instant::now();
-            for byte in SHOW_REQUEST {
-                if slow.write_all(&[*byte]).is_err() {
+            for byte in [key.as_bytes(), SHOW_REQUEST].concat() {
+                if slow.write_all(&[byte]).is_err() {
                     break;
                 }
                 thread::sleep(REQUEST_TIMEOUT / 8);
