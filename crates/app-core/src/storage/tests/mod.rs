@@ -445,6 +445,8 @@ fn two_data_folders_never_meet() {
 
     assert!(first.calls.load().expect("empty log").is_empty());
     assert!(root.join("a/calls.db").exists() && !root.join("b/calls.db").exists());
+    // Windows does not delete a database that is still open.
+    drop((first, second));
     fs::remove_dir_all(&root).expect("cleanup");
 }
 
