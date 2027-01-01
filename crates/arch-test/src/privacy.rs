@@ -35,6 +35,8 @@ const PUBLIC_HOSTS: &[&str] = &[
     "www.ecma-international.org",
     "www.apple.com",
     "github.com",
+    "img.shields.io",
+    "raw.githubusercontent.com",
 ];
 
 /// RFC 2606 keeps these, and what is below them, for examples.

@@ -3,6 +3,8 @@
 **sipPhone** is a lightweight, native SIP softphone written in pure Rust. It gives you a clean desktop interface, modern call encryption, and full VoIP signaling and audio processing without relying on external C media or SIP libraries.
 
 [![CI](https://github.com/rensasx/sipphone/actions/workflows/ci.yml/badge.svg)](https://github.com/rensasx/sipphone/actions/workflows/ci.yml)
+[![Rust](https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/rensasx/sipphone/main/Cargo.toml&query=%24.workspace.package%5B%22rust-version%22%5D&label=rust&suffix=%2B&color=orange)](Cargo.toml)
+[![License](https://img.shields.io/github/license/rensasx/sipphone)](LICENSE)
 
 [Feature Catalog](FEATURES.md) · [Changelog](CHANGELOG.md)
 
