@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::sip::tests::WAIT;
-use crate::sip::tests::fakes::uas::registered_as;
+use crate::sip::tests::fakes::uas::{applied, registered_as};
 use crate::{DndAnswer, DndSpan, DoNotDisturb, Refusal, RegistrationState};
 
 #[tokio::test]
@@ -165,7 +165,6 @@ async fn the_answer_of_do_not_disturb_is_the_choice_of_the_line() {
 async fn do_not_disturb_answers_480_without_ringing_and_tells_who_it_was() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
     engine
         .send(SipCommand::SetDoNotDisturb(DoNotDisturb {
             lines: vec![(LINE_ID, DndSpan::default())],
@@ -177,6 +176,7 @@ async fn do_not_disturb_answers_480_without_ringing_and_tells_who_it_was() {
             audio: Some(audio()),
         })
         .expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
     uas.invite_engine("dnd1").await;
     let (number, why) = next_refusal(&mut events).await;
     assert_eq!((number.as_str(), why), ("300", Refusal::DoNotDisturb));
@@ -197,6 +197,7 @@ async fn do_not_disturb_answers_480_without_ringing_and_tells_who_it_was() {
             ..DoNotDisturb::default()
         }))
         .expect("queued");
+    applied(&uas, &mut engine, &mut events).await;
     uas.invite_engine("dnd2").await;
     let (_, event) = next_call(&mut events).await;
     assert!(matches!(event, CallEvent::Incoming { .. }), "{event:?}");
@@ -206,8 +207,8 @@ async fn do_not_disturb_answers_480_without_ringing_and_tells_who_it_was() {
 async fn a_waiting_call_rings_beside_the_first_and_answering_it_holds_the_first() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
     engine.set_call_waiting(true).expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
     let first = engine
         .dial(&line_for(&uas), "200", audio())
         .expect("queued");

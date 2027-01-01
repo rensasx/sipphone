@@ -16,7 +16,9 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio_rustls::TlsAcceptor;
 
 use super::call::state::{dial_answered, reinvites};
-use super::fakes::uas::{Answer, Uas, answer_sdp, audio, line_for, next_call, registered, respond};
+use super::fakes::uas::{
+    Answer, Uas, answer_sdp, applied, audio, line_for, next_call, registered, respond,
+};
 use super::{
     Commands, LINE_ID, PASSWORD, SipClient, TEST_MEDIA_TIMEOUT, TEST_REQUEST_TIMEOUT,
     TEST_SESSION_TIMER_SECS, UNREGISTER_WAIT, WAIT, client, header, reply, test_ca, tls_acceptor,
@@ -390,13 +392,12 @@ async fn blind_transfer_over_tls_sends_refer_and_ends_on_200_sipfrag() {
 async fn auto_answer_answers_sole_incoming_call_in_order() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
-
     engine
         .send(SipCommand::SetAutoAnswer {
             audio: Some(audio()),
         })
         .expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
 
     let _ = uas.invite_engine("auto-ans-1").await;
 
@@ -425,8 +426,6 @@ async fn auto_answer_answers_sole_incoming_call_in_order() {
 async fn auto_answer_skips_second_call_and_respects_none() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
-
     engine
         .send(SipCommand::SetCallWaiting { enabled: true })
         .expect("queued");
@@ -435,6 +434,7 @@ async fn auto_answer_skips_second_call_and_respects_none() {
             audio: Some(audio()),
         })
         .expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
 
     let first_id = dial_answered(&uas, &mut engine, &mut events).await;
 
@@ -463,6 +463,7 @@ async fn auto_answer_skips_second_call_and_respects_none() {
     engine
         .send(SipCommand::SetAutoAnswer { audio: None })
         .expect("queued");
+    applied(&uas, &mut engine, &mut events).await;
     let _ = uas.invite_engine("auto-ans-off").await;
     let (third_id, ev3) = next_call(&mut events).await;
     assert!(matches!(ev3, CallEvent::Incoming { .. }));

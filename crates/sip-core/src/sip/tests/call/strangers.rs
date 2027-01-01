@@ -122,12 +122,12 @@ async fn a_call_of_a_line_switched_off_still_says_goodbye_to_a_pbx_that_wants_th
 async fn only_a_call_to_the_registered_contact_is_answered_automatically() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
     engine
         .send(SipCommand::SetAutoAnswer {
             audio: Some(audio()),
         })
         .expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
     let user = uas.contact_user();
     assert_ne!(user, "alice", "nobody can guess it");
 

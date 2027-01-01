@@ -15,8 +15,8 @@ const REPEAT_INVITE: Duration = Duration::from_millis(500);
 async fn a_flood_of_calls_fills_no_more_than_the_places_there_are() {
     let uas = Uas::start(Answer::Accept).await;
     let (mut engine, mut events) = client("");
-    registered(&uas, &mut engine, &mut events).await;
     engine.set_call_waiting(true).expect("queued");
+    registered(&uas, &mut engine, &mut events).await;
     // A burst loses datagrams on any system, so a call that got no answer is repeated, as a PBX
     // does over UDP (RFC 3261 section 17.1.1.2).
     let calls_with = |u: &Uas, start: &str| -> HashSet<String> {

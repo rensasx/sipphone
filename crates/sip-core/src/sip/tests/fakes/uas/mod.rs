@@ -323,6 +323,18 @@ pub(crate) async fn registered(
     registered_as(&line_for(uas), engine, events).await;
 }
 
+/// Waits until the engine has carried out every command sent so far. It does them in turn, so a
+/// registration asked for now is answered after them; a call that the fake PBX places at once could
+/// otherwise arrive before a setting sent just before it. Settings sent before the first
+/// registration need no more than that.
+pub(crate) async fn applied(
+    uas: &Uas,
+    engine: &mut SipClient,
+    events: &mut UnboundedReceiver<SipEvent>,
+) {
+    registered(uas, engine, events).await;
+}
+
 pub(crate) async fn registered_as(
     line: &SipLine,
     engine: &mut SipClient,
