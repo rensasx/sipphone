@@ -1,5 +1,7 @@
 //! More of everything than anybody needs: the engine keeps its limits, and works for the others.
 
+use std::collections::HashSet;
+
 use tokio::net::UdpSocket;
 
 use super::super::fakes::uas::{Answer, Uas, audio, next_call, registered};
@@ -15,21 +17,34 @@ async fn a_flood_of_calls_fills_no_more_than_the_places_there_are() {
     let (mut engine, mut events) = client("");
     registered(&uas, &mut engine, &mut events).await;
     engine.set_call_waiting(true).expect("queued");
-    let mut invites = Vec::new();
-    for at in 0..MANY {
-        invites.push(uas.invite_engine(&format!("flood-{at}")).await);
-    }
-    let refused = |u: &Uas| {
-        let busy = u.responses().into_iter();
-        let busy = busy.filter(|r| r.starts_with("SIP/2.0 486"));
-        let calls: std::collections::HashSet<_> = busy
+    // A burst loses datagrams on any system, so a call that got no answer is repeated, as a PBX
+    // does over UDP (RFC 3261 section 17.1.1.2).
+    let calls_with = |u: &Uas, start: &str| -> HashSet<String> {
+        let heard = u.responses().into_iter().filter(|r| r.starts_with(start));
+        heard
             .filter_map(|r| header(&r, "Call-ID").map(str::to_owned))
-            .collect();
-        calls.len()
+            .collect()
     };
     let places = test_config("", Duration::ZERO, 0).max_calls;
-    uas.until("the refusals", |u| refused(u) == MANY - places)
-        .await;
+    let flooded = async {
+        loop {
+            let answered = calls_with(&uas, "SIP/2.0 ");
+            for call in (0..MANY).map(|at| format!("flood-{at}")) {
+                if !answered.contains(&call) {
+                    uas.invite_engine(&call).await;
+                }
+            }
+            let refusals = uas.until("the refusals", |u| {
+                calls_with(u, "SIP/2.0 486").len() == MANY - places
+            });
+            if tokio::time::timeout(REPEAT_INVITE, refusals).await.is_ok() {
+                return;
+            }
+        }
+    };
+    tokio::time::timeout(WAIT, flooded)
+        .await
+        .expect("all but the places are refused");
     // Those that ring still can be answered.
     let (id, event) = next_call(&mut events).await;
     assert!(matches!(event, CallEvent::Incoming { .. }), "{event:?}");
