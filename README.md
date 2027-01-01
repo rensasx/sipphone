@@ -50,7 +50,7 @@ crates/desktop-ui/   ──▶   crates/app-core/   ──▶   crates/sip-core/
 - **GUI & desktop integration:** `iced 0.14`, `tray-icon` (`ksni` on Linux), `rfd`
 - **SIP, NAT & encryption:** `rsipstack` (SIP), `dimpl` (DTLS-SRTP, patched with `vendor/dimpl-rsa.patch` for RSA certificates alongside ECDSA), `is` (ICE), `rustls`
 - **Audio, codecs & headsets:** `cpal` (OS audio), `ropus` (Opus), `nanoaudio-g722`, `sonora` (WebRTC AEC3/AGC2), `nnnoiseless` (RNNoise), `hidapi` (USB HID headsets)
-- **Storage & secrets:** `rusqlite` (bundled SQLite), `keyring` (OS Keychain / Credential Manager / Secret Service)
+- **Storage & secrets:** `rusqlite` (bundled SQLite), `keyring-core` with the store of each OS (Keychain, Credential Manager, Secret Service, Android Keystore)
 
 ---
 

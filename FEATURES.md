@@ -56,7 +56,7 @@ A consolidated catalog of active sipPhone capabilities for `v0.1.0`. See [CHANGE
 - **NAT traversal:** Opt-in per-line ICE, STUN, and TURN relay (RFC 8656 over `UDP`, `TCP`, or `TLS`, `Auto` default; IPv4 & IPv6, alternate servers, SRV lookup, RFC 8489 SHA-256 auth) with strict peer validation.
 - **TLS trust & SPKI pinning:** System CA store + custom CA PEM (`certs/ca.pem`), mTLS client certificates, optional TLS SPKI pinning, strict hostname verification (never trusting DNS-only names), and resilient CA loading.
 - **Hostile-input & protocol hardening:** Digest auth locked to configured PBX & learned realm with strongest-algorithm selection; UDP/RTP/SRTP trusted peer & dialog enforcement + SRTP replay protection; randomized `Contact` user; RFC 4662 expansion bomb protection; CRLF header-injection blocking; control/Bidi character & 128-char sanitization on remote strings; ordinary-file & size bounds (`4 MB` certs / `32 MB` backups); slow-byte single-instance socket protection; automated attack/fuzz tests.
-- **Secrets & backups:** SIP and TURN passwords stored in OS Keychain (`keyring`), zeroized in RAM (`zeroize`), redacted in `Debug` and logs (raw SIP messages opt-in via `RUST_LOG`), `0600` private files, and selective `.toml` export/import (passwords off by default; confirmation prompt before enabling auto-answer or changing trusted certs).
+- **Secrets & backups:** SIP and TURN passwords stored in OS Keychain (`keyring-core`), zeroized in RAM (`zeroize`), redacted in `Debug` and logs (raw SIP messages opt-in via `RUST_LOG`), `0600` private files, and selective `.toml` export/import (passwords off by default; confirmation prompt before enabling auto-answer or changing trusted certs).
 
 ## 6. Desktop UI, Diagnostics, Data & Accessibility
 
