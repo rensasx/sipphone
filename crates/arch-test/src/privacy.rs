@@ -15,6 +15,7 @@ const PUBLISHED: &[&str] = &[
     "Cargo.toml",
     "clippy.toml",
     ".gitignore",
+    ".github",
     "crates",
     "scripts",
 ];
@@ -29,7 +30,12 @@ const TOP_DOMAINS: &[&str] = &[
 ];
 
 /// Names of standards and tools that everybody may see.
-const PUBLIC_HOSTS: &[&str] = &["www.w3.org", "www.ecma-international.org", "www.apple.com"];
+const PUBLIC_HOSTS: &[&str] = &[
+    "www.w3.org",
+    "www.ecma-international.org",
+    "www.apple.com",
+    "github.com",
+];
 
 /// RFC 2606 keeps these, and what is below them, for examples.
 const EXAMPLE_HOSTS: &[&str] = &["example.com", "example.net", "example.org"];
