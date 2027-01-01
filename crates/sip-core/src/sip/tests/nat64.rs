@@ -2,7 +2,6 @@
 //! is translated on the way. Here the server is on `::1`, which stands for its address `0.0.0.1`: the
 //! prefix of this network is `::/96`.
 
-use crate::media::rtp::socket::hear;
 use std::net::{Ipv4Addr, SocketAddr};
 
 use tokio::net::UdpSocket;
@@ -16,6 +15,7 @@ use super::fakes::uas::{
 use super::{Commands, SipClient, TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS, WAIT, test_config};
 use crate::config::simulated_network::{Kind, SimulatedNetwork};
 use crate::media::nat::stun;
+use crate::media::rtp::socket::hear;
 use crate::{
     CallEvent, EngineConfig, KeyExchange, NetworkBackend, OutsideAddress, SeenBy, SipCommand,
     SipEvent, SrtpMode,

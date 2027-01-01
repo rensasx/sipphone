@@ -1,6 +1,5 @@
 //! What a line tells the PBX about itself (RFC 3903), on the wire.
 
-use crate::media::rtp::socket::hear;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -10,6 +9,7 @@ use super::names::bears_only_our_name;
 use super::{
     Commands, LINE_ID, PASSWORD, Seen, SipClient, WAIT, client, header, plain_line, reply,
 };
+use crate::media::rtp::socket::hear;
 use crate::{DndSpan, DoNotDisturb, SipCommand, SipLine, Transport, UserActivity, UserStatus};
 
 /// An event state compositor: it takes every PUBLISH, except for the answers it is told to give.

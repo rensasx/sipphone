@@ -1,7 +1,6 @@
 //! Calls whose keys are made on the media port (DTLS-SRTP, RFC 5763): both directions, a hold, and
 //! everything that has to be refused.
 
-use crate::media::rtp::socket::hear;
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
@@ -13,6 +12,7 @@ use super::state::reinvites;
 use super::statistics::report;
 use crate::Codec;
 use crate::media::rtp::Packet;
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::certificate::Fingerprint;
 use crate::media::sdp::{AudioSdp, Origin};
 use crate::media::security::dtls::{Handshake, Identity, Role};

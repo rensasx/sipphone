@@ -1,6 +1,5 @@
 //! A PBX with BLF: answers SUBSCRIBE with Digest auth and pushes dialog-info NOTIFYs.
 
-use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -8,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
 
+use crate::media::rtp::socket::hear;
 use crate::sip::tests::{
     AUTH_ID, NONCE, REALM, WAIT, header, md5_hex, plain_line, quoted_param, reply,
 };

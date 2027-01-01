@@ -1,6 +1,5 @@
 //! Digest answers with the SHA hashes (RFC 7616, RFC 8760).
 
-use crate::media::rtp::socket::hear;
 use std::num::NonZeroU16;
 
 use sha2::{Digest, Sha256};
@@ -8,6 +7,7 @@ use tokio::net::UdpSocket;
 
 use super::fakes::uas::respond;
 use super::*;
+use crate::media::rtp::socket::hear;
 
 fn sha256_hex(text: &str) -> String {
     let hash = Sha256::digest(text.as_bytes());

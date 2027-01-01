@@ -1,11 +1,11 @@
 //! REGISTER on the wire: a fake registrar speaks SIP over UDP, TCP and TLS to the real engine.
 
-use crate::media::rtp::socket::hear;
 use std::num::NonZeroU16;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
 
 use super::*;
+use crate::media::rtp::socket::hear;
 
 async fn serve_udp(socket: UdpSocket, seen: Seen, password: String) {
     let mut buf = vec![0u8; 8192];

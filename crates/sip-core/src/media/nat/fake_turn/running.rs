@@ -1,6 +1,5 @@
 //! The server on sockets of this device: one port for UDP, TCP or TLS, and the one it lends.
 
-use crate::media::rtp::socket::hear;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -15,6 +14,7 @@ use tokio_rustls::TlsAcceptor;
 
 use super::{FakeTurn, Out};
 use crate::media::nat::carrier::next_message;
+use crate::media::rtp::socket::hear;
 
 /// What the port lets in.
 #[derive(Clone, Default)]

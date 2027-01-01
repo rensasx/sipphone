@@ -2,7 +2,6 @@
 //! Wi-Fi to a mobile network. The far end is a real IPv4 server, or one with both kinds of address. The
 //! NAT64 is the OS: `::ffff:127.0.0.1` stands for `127.0.0.1`.
 
-use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
@@ -16,6 +15,7 @@ use super::{Commands, SipClient, TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS, WA
 use crate::config::simulated_network::{Kind, SimulatedNetwork, TRANSLATED_BY_OS};
 use crate::media::nat::stun;
 use crate::media::rtp::Packet;
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::AudioSdp;
 use crate::media::security::srtp::Srtp;
 use crate::{

@@ -1,12 +1,12 @@
 //! INVITEs without SDP: the engine offers in its 200 and takes the answer from the ACK.
 
-use crate::media::rtp::socket::hear;
 use tokio::net::UdpSocket;
 
 use super::super::WAIT;
 use super::super::fakes::uas::{answer_sdp, registered_as};
 use super::*;
 use crate::media::rtp::Packet;
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::AudioSdp;
 use crate::media::sdp::keys::Crypto;
 use crate::media::security::srtp::Srtp;

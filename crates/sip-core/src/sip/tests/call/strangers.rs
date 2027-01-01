@@ -1,13 +1,13 @@
 //! What somebody who is not the PBX can get from the engine: no digest of the password, no open
 //! microphone, no call to another place.
 
-use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, SocketAddr};
 use std::time::Duration;
 
 use tokio::net::UdpSocket;
 
 use super::*;
+use crate::media::rtp::socket::hear;
 
 /// Long enough for an answer that must not come.
 const SILENCE: Duration = Duration::from_millis(700);

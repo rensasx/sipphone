@@ -2,7 +2,6 @@
 //! the small messages between the two sides of a call: the one that keeps an ICE path open, and the
 //! check that a call with DTLS but without ICE begins with (RFC 5763 section 6.7.2).
 
-use std::io;
 use std::net::SocketAddr;
 use std::time::Duration;
 
@@ -10,6 +9,7 @@ use tokio::net::UdpSocket;
 
 use super::message::{Id, Message, message, push_address, push_attribute, random_id};
 use crate::error::{SipError, SipResult};
+use crate::media::rtp::socket::hear;
 
 /// How often the question is asked, and how long each time waits for the answer. A server that is
 /// down delays a call by the product of the two.
@@ -87,16 +87,13 @@ pub async fn public_address(socket: &UdpSocket, server: SocketAddr) -> SipResult
             .map_err(|err| SipError::Sip(format!("cannot ask {server} (STUN): {err}")))?;
         let answer = tokio::time::timeout(ATTEMPT_WAIT, async {
             loop {
-                match socket.recv_from(&mut buf).await {
+                match hear(socket, &mut buf).await {
                     Ok((len, from)) if from == server => {
                         if let Some(address) = query.read(&buf[..len]) {
                             return address;
                         }
                     }
                     Ok(_) => {}
-                    // Windows says so when an earlier datagram of this socket found no listener;
-                    // the answer may be next.
-                    Err(err) if err.kind() == io::ErrorKind::ConnectionReset => {}
                     Err(err) => {
                         tracing::debug!(%err, "STUN receive error");
                         tokio::time::sleep(ATTEMPT_WAIT).await;

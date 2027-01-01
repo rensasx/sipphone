@@ -19,8 +19,8 @@ pub enum Kind {
 }
 
 /// The NAT64 of a network whose far ends live on this device: `::ffff:127.0.0.1` stands for the IPv4
-/// address `127.0.0.1`, and the OS itself does the translation. Not on Windows, where an IPv6 socket
-/// reaches no IPv4.
+/// address `127.0.0.1`, and the OS itself does the translation, on the sockets of
+/// `media::rtp::socket`.
 pub(crate) const TRANSLATED_BY_OS: Kind =
     Kind::Nat64(Ipv6Addr::new(0, 0, 0, 0, 0, 0xffff, 0xc000, 0xaa));
 

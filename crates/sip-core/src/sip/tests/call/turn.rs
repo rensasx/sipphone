@@ -1,7 +1,6 @@
 //! Calls whose audio gets through only over a TURN server: the far end hears nothing that comes from
 //! anywhere else.
 
-use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -18,6 +17,7 @@ use crate::media::nat::fake_turn::{ALLOCATE, PASSWORD, RunningTurn, USER};
 use crate::media::nat::ice::{Ice, IceTerms};
 use crate::media::nat::route::Route;
 use crate::media::rtp::Packet;
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::keys::{Crypto, Suite};
 use crate::media::sdp::{AudioSdp, Origin};
 use crate::media::security::dtls::{Handshake, Identity, Role};

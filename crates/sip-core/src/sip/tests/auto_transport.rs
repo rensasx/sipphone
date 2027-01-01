@@ -1,6 +1,5 @@
 //! A line with `Transport::Auto` against registrars that take only one transport (RFC 3263).
 
-use crate::media::rtp::socket::hear;
 use std::sync::Arc;
 
 use hickory_resolver::proto::rr::RData;
@@ -12,6 +11,7 @@ use super::registration::{
 };
 use super::*;
 use crate::config::simulated_network::{Kind, SimulatedNetwork};
+use crate::media::rtp::socket::hear;
 
 const DOMAIN: &str = "pbx.test";
 

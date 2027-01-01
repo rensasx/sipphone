@@ -1,7 +1,6 @@
 //! The router gets another public address while ours stays the same. Only the server can tell, with
 //! `received` and `rport` in its answers.
 
-use crate::media::rtp::socket::hear;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -13,6 +12,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use super::call::state::{dial_answered, reinvites};
 use super::fakes::uas::{Answer, Uas, line_for, method_of, registered, registered_as, respond};
 use super::{SipClient, TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS, WAIT, header, test_config};
+use crate::media::rtp::socket::hear;
 use crate::{EngineConfig, SipEvent};
 
 const OLD: &str = "198.51.100.7";

@@ -15,6 +15,7 @@ use crate::media::nat::ice::{Ice, IceTerms, SelectedPair};
 use crate::media::nat::lease::Lease;
 use crate::media::nat::route::Route;
 use crate::media::nat::socket::{Arrival, AudioSocket};
+use crate::media::rtp::socket::hear;
 use crate::media::security::srtp::Srtp;
 
 /// RFC 5761 §4: RTCP packets multiplexed on the RTP socket have PT in 64..=95.
@@ -107,7 +108,7 @@ impl Wire {
     /// Receives on the RTCP socket, or never completes when there is none.
     pub async fn receive_rtcp(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
         match &self.rtcp_socket {
-            Some(socket) => socket.recv_from(buf).await,
+            Some(socket) => hear(socket, buf).await,
             None => std::future::pending().await,
         }
     }

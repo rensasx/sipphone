@@ -43,8 +43,8 @@ use way::{Names, NextHop};
 use websocket::{UNUSABLE_PATH, WebSocketDialer, client_config};
 
 /// Where the shared UDP sockets are open, one for each kind of server; the OS picks the ports. The
-/// first one that reaches a server is used, so IPv4 goes first: on some systems the IPv6 socket
-/// takes itself for one that reaches both.
+/// first one that reaches a server is used, so IPv4 goes first: the IPv6 socket takes itself for one
+/// that reaches both.
 const UDP_BIND_ADDRS: [SocketAddr; 2] = [
     SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0),
     SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), 0),

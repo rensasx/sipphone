@@ -1,7 +1,6 @@
 //! Everything a line has open when the device moves to another network: the registration, a lamp and
 //! a call go on over the new connection and name it, and the old one is closed.
 
-use crate::media::rtp::socket::listen;
 use std::net::{IpAddr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -23,6 +22,7 @@ use super::{
     header, plain_line, reply, test_ca, test_config, tls_acceptor_for,
 };
 use crate::config::simulated_network::{Kind, SimulatedNetwork};
+use crate::media::rtp::socket::listen;
 use crate::{
     CallEvent, EngineConfig, NetworkBackend, RegistrationState, SipCommand, SipEvent, SipLine,
     SrtpMode, Transport,

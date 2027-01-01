@@ -1,6 +1,5 @@
 //! A server that disappears without a word, and one that does not know OPTIONS.
 
-use crate::media::rtp::socket::hear;
 use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::time::Duration;
@@ -15,6 +14,7 @@ use super::{
     Commands, PASSWORD, SipClient, TEST_REQUEST_TIMEOUT, WAIT, is_failed, reply, wait_for,
 };
 use crate::AudioBackend;
+use crate::media::rtp::socket::hear;
 use crate::{EngineConfig, RegistrationState, SipEvent, TlsTrust, Transport};
 
 const ANY_PORT: SocketAddr =

@@ -21,6 +21,7 @@ use tokio::sync::{Mutex, mpsc};
 use super::TrustedPeers;
 use super::known_dialogs::KnownDialogs;
 use crate::error::{SipError, SipResult};
+use crate::media::rtp::socket;
 
 /// The longest datagram there can be.
 const MAX_DATAGRAM: usize = 65_535;
@@ -40,7 +41,9 @@ pub(super) async fn open(
     trusted_peers: TrustedPeers,
     cancel: CancellationToken,
 ) -> SipResult<UdpListener> {
-    let socket = UdpSocket::bind(local).await.map_err(refused)?;
+    // Opened as the audio sockets are, so that the IPv6 one is the same on every system.
+    let socket = socket::bind_udp(local).map_err(refused)?;
+    let socket = UdpSocket::from_std(socket).map_err(refused)?;
     let socket = Arc::new(socket);
     let (long, incoming) = mpsc::unbounded_channel();
     // Nothing is ever sent through the courier: answers go out by the connection in the event.
@@ -127,7 +130,7 @@ impl PlatformSocket for WholeDatagrams {
     async fn recv_from(&self, buf: &mut [u8]) -> rsipstack::Result<(usize, SocketAddr)> {
         let mut whole = self.buffer.lock().await;
         loop {
-            let (len, from) = self.socket.recv_from(&mut whole).await?;
+            let (len, from) = socket::hear(&self.socket, &mut whole).await?;
             let datagram = &whole[..len];
             if !self.door.admits(datagram, from) {
                 tracing::debug!(%from, len, "dropped a datagram of a stranger");

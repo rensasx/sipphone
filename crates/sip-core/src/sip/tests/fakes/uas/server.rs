@@ -1,6 +1,5 @@
 //! What the fake far end answers to each request of the engine.
 
-use crate::media::rtp::socket::hear;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 
@@ -10,6 +9,7 @@ use super::{
     Answer, EARLY_MEDIA_FOR, FAILING_TARGET, LONGER_SESSION, REDIRECT_TARGET, RINGING_FOR,
     SILENT_TARGET, Uas, V4, V6, answer_sdp_at, far_ice, method_of, respond,
 };
+use crate::media::rtp::socket::hear;
 use crate::media::sdp::AudioSdp;
 use crate::media::sdp::certificate::Fingerprint;
 use crate::media::sdp::keys::{Crypto, Suite};

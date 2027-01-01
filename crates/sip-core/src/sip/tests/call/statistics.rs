@@ -1,6 +1,5 @@
 //! Detailed statistics of a call: sent only when asked for, at the asked interval.
 
-use crate::media::rtp::socket::hear;
 use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -11,6 +10,7 @@ use super::super::fakes::uas::{
 use super::super::{Commands, SipClient, client, client_with_options, header};
 use super::state::dial_answered;
 use crate::media::nat::stun;
+use crate::media::rtp::socket::hear;
 use crate::{
     AudioEncryption, CallEnd, CallEvent, CallStatistics, KeyExchange, OutsideAddress, SeenBy,
     SessionRefresh, SipCommand, SipEvent, SrtpMode, Transport,

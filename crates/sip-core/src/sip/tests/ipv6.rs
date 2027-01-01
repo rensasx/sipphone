@@ -5,8 +5,12 @@ use super::call::statistics::report;
 use super::fakes::uas::{
     Answer, Uas, V6, audio, line_for, next_call, next_call_any, registered, registered_as,
 };
-use super::{Commands, WAIT, client, header};
-use crate::{CallEnd, CallEvent, LineId};
+use super::{
+    Commands, SipClient, TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS, WAIT, client, header,
+    test_config,
+};
+use crate::config::simulated_network::{Kind, SimulatedNetwork};
+use crate::{CallEnd, CallEvent, EngineConfig, LineId, NetworkBackend};
 
 #[tokio::test]
 async fn a_line_registers_and_calls_over_ipv6() {
@@ -104,21 +108,23 @@ async fn lines_over_ipv4_and_ipv6_work_side_by_side() {
 }
 
 /// Who has both kinds of address must be looked for with the resolver of the system, not with that of
-/// the library, which asks for IPv6 only when there is no IPv4. Only the system knows this short name.
+/// the library, which asks for IPv6 only when there is no IPv4. `localhost` has both on every system,
+/// and only IPv6 leads anywhere here.
 #[tokio::test]
 async fn the_system_turns_the_name_of_a_server_into_its_address() {
-    let uas = Uas::start(Answer::Accept).await;
-    let known: Vec<_> = tokio::net::lookup_host(("127.1", uas.addr.port()))
-        .await
-        .expect("the system knows the short name")
-        .collect();
-    assert!(known.contains(&uas.addr), "the system says {known:?}");
+    let uas = Uas::start_on(V6, Answer::Accept).await;
     let mut line = line_for(&uas);
-    line.domain = String::from("127.1");
-    line.sip_server = line.domain.clone();
-    let (mut engine, mut events) = client("");
+    line.domain = String::from("localhost");
+    line.sip_server.clone_from(&line.domain);
+    let config = test_config("", TEST_MEDIA_TIMEOUT, TEST_SESSION_TIMER_SECS);
+    let (mut engine, mut events) = SipClient::start(EngineConfig {
+        network: NetworkBackend::Simulated(SimulatedNetwork::new(Kind::Ipv6)),
+        ..config
+    })
+    .expect("engine starts");
     registered_as(&line, &mut engine, &mut events).await;
     let from = uas.engine.lock().expect("engine").expect("an address");
+    assert_eq!(from.ip(), V6);
     let register = uas.requests("REGISTER").pop().expect("a REGISTER");
     let via = header(&register, "Via").expect("Via");
     assert!(via.contains(&from.to_string()), "{via}");

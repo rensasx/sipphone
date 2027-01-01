@@ -1,7 +1,6 @@
 //! A far end for calls: a phone or PBX over UDP that answers and places calls like a real one, and
 //! what the tests need around it.
 
-use crate::media::rtp::socket::{bind_udp, hear};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::num::NonZeroU16;
 use std::sync::{Arc, Mutex};
@@ -11,6 +10,7 @@ use tokio::net::UdpSocket;
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::media::rtp::Packet;
+use crate::media::rtp::socket::{bind_udp, hear};
 use crate::media::sdp::certificate::Fingerprint;
 use crate::media::sdp::keys::Suite;
 use crate::sip::tests::{AUTH_ID, Commands, PASSWORD, SipClient, WAIT, header, plain_line};
@@ -99,12 +99,13 @@ pub(crate) async fn media_ports() -> (UdpSocket, UdpSocket) {
 
 async fn media_ports_on(ip: IpAddr) -> (UdpSocket, UdpSocket) {
     loop {
-        let rtp = UdpSocket::bind((ip, 0)).await.expect("rtp bind");
+        let bind = |port| bind_udp((ip, port).into()).and_then(UdpSocket::from_std);
+        let rtp = bind(0).expect("rtp bind");
         let port = rtp.local_addr().expect("rtp addr").port();
         let Some(beside) = port.checked_add(1) else {
             continue;
         };
-        if let Ok(rtcp) = UdpSocket::bind((ip, beside)).await {
+        if let Ok(rtcp) = bind(beside) {
             return (rtp, rtcp);
         }
     }

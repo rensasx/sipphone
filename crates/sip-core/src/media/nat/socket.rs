@@ -12,6 +12,7 @@ use tokio::time::sleep_until;
 use super::lease::Lease;
 use super::route::Route;
 use super::stun::Query;
+use crate::media::rtp::socket::hear;
 
 /// How often the way to a STUN server is used before the call needs it (RFC 8445 section 11).
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
@@ -105,7 +106,7 @@ impl AudioSocket {
             }
         };
         tokio::select! {
-            received = self.socket.recv_from(buf) => {
+            received = hear(&self.socket, buf) => {
                 received.map(|(len, from)| (len, from.into()))
             }
             message = leased => Ok(match message {
