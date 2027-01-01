@@ -5,8 +5,6 @@ name: Release
 # Files are sent straight to the draft: workflow artifacts of a public repository are not private.
 on:
   workflow_dispatch:
-  push:
-    branches: [package]
 
 permissions:
   contents: read
