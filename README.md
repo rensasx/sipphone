@@ -2,6 +2,8 @@
 
 **sipPhone** is a lightweight, native SIP softphone written in pure Rust. It gives you a clean desktop interface, modern call encryption, and full VoIP signaling and audio processing without relying on external C media or SIP libraries.
 
+[![CI](https://github.com/rensasx/sipphone/actions/workflows/ci.yml/badge.svg)](https://github.com/rensasx/sipphone/actions/workflows/ci.yml)
+
 [Feature Catalog](FEATURES.md) · [Changelog](CHANGELOG.md)
 
 | Phone | Active call | Contacts and their status |
@@ -14,7 +16,7 @@
 
 **sipPhone is an early release (`v0.1.0`), and not all features have been tested in real-world use yet.** Depending on your PBX, network setup, or hardware, some features may not work as expected or may still need adjustments.
 
-- **Desktop platforms:** So far, sipPhone has only been used on **macOS**. **Windows** and **Linux** builds compile and package cleanly, but they have not been run yet.
+- **Desktop platforms:** So far, sipPhone has only been used interactively on **macOS**. On **Windows** and **Linux** it builds and passes its automated tests, but the app itself, with real audio hardware and headsets, has not been tried there yet.
 - **Mobile platforms:** Audio support for **Android** and **iOS** exists at the engine level, though mobile app shells are not built yet.
 - **Areas not yet tried in real-world setups:** DNS `NAPTR` discovery, live `TURN` relays, PBX-synced Do Not Disturb (`as-feature-event`), `PUBLISH` user statuses, mid-call network switching, moving a call between a headset and the loudspeaker, `AEC3` echo cancellation on physical loudspeakers, and a wider range of USB headset models.
 - **Not implemented yet:** Mobile push notifications.
@@ -249,20 +251,6 @@ By default (`RUST_LOG` unset), the filter is `sipPhone=info,app_core=info,sip_co
 
 ```bash
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo build --workspace
-```
-
----
-
-## Publishing Releases
-
-`scripts/publish-release.py` creates or updates a Gitea release for tag `v<version>` using the matching section from [CHANGELOG.md](CHANGELOG.md) and uploads any matching packages from `dist/`:
-
-```bash
-# Preview release notes and assets without uploading
-scripts/publish-release.py --dry-run
-
-# Create/update release and upload dist/ packages (prompts for confirmation)
-scripts/publish-release.py
 ```
 
 ---

@@ -14,7 +14,7 @@ A consolidated catalog of active sipPhone capabilities for `v0.1.0`. See [CHANGE
 | **Audio & Headsets** | Opus 48 kHz + FEC, G.722, G.711, RNNoise, WebRTC AEC3/AGC2, 0–200% limiter, WAV recording, USB HID & Bluetooth, headset ↔ loudspeaker | Pure Rust codecs & DSP (`ropus`, `sonora`, `nnnoiseless`), `hidapi` |
 | **Security & Privacy** | SDES & DTLS-SRTP (ECDSA/RSA, CM & GCM), ICE/STUN/TURN, TLS SPKI pinning, Keychain + `zeroize`, hostile-input hardening | RFC 3711, 4568, 7616, 7714, 8489, 8656 |
 | **Desktop UI & Data** | Iced 0.14 multi-window/docking, full keyboard nav, live Stats window, `calls.db` with callback tracking, EN/LT | `iced 0.14`, `rusqlite` (bundled WAL), `tray-icon` (`ksni`) |
-| **Platforms & Packaging** | macOS `.dmg`, Windows `.zip`, Linux `.tar.gz` (D-Bus tray + startup library check) | `scripts/build-release.sh`, `scripts/publish-release.py` |
+| **Platforms & Packaging** | macOS `.dmg`, Windows `.zip`, Linux `.tar.gz` (D-Bus tray + startup library check) | `scripts/build-release.sh` |
 
 ---
 
@@ -68,8 +68,8 @@ A consolidated catalog of active sipPhone capabilities for `v0.1.0`. See [CHANGE
 
 ## 7. Platforms, Packaging & Standards
 
-- **Release packaging:** `scripts/build-release.sh` builds macOS `.dmg` (arranged Finder window, ad-hoc signed), Windows `.zip` (embedded icon, hidden console), and Linux `.tar.gz` (D-Bus tray, `.desktop` entry, and startup library check `sipPhone --check`); `scripts/publish-release.py` uploads releases and assets to Gitea.
-- **Platform status:** Used mainly on macOS so far; not all features have been tested in real-world setups yet. Windows and Linux build cleanly and await real-world desktop runs; Android and iOS audio cores exist without a mobile shell yet; mobile push notifications are not yet implemented.
+- **Release packaging:** `scripts/build-release.sh` builds macOS `.dmg` (arranged Finder window, ad-hoc signed), Windows `.zip` (embedded icon, hidden console), and Linux `.tar.gz` (D-Bus tray, `.desktop` entry, and startup library check `sipPhone --check`).
+- **Platform status:** Used mainly on macOS so far; not all features have been tested in real-world setups yet. Windows and Linux build and pass the automated tests, and await real-world desktop runs; Android and iOS audio cores exist without a mobile shell yet; mobile push notifications are not yet implemented.
 
 | RFC | Scope |
 |---|---|

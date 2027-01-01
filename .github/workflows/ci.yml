@@ -59,3 +59,53 @@ jobs:
 
       - name: Build
         run: cargo build --workspace --locked
+
+      - name: Check what the Linux package needs
+        if: runner.os == 'Linux'
+        # The wrapper of the package, around the binary that was just built. It reads which libraries
+        # the binary asks for; it does not start the app.
+        run: |
+          package="$RUNNER_TEMP/package"
+          mkdir -p "$package"
+          cp target/debug/sipPhone "$package/sipPhone.bin"
+          cp scripts/linux/launch.sh "$package/sipPhone"
+          "$package/sipPhone" --check
+
+  mobile:
+    # There is no mobile shell yet: what has to compile is the engine and the app without its UI.
+    if: github.server_url == 'https://github.com'
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-ios
+          - os: ubuntu-latest
+            target: aarch64-linux-android
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy --target "$TARGET"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Point to the C compiler of the Android NDK
+        if: matrix.target == 'aarch64-linux-android'
+        # API 26 is the first with AAudio, which carries the sound.
+        run: |
+          tools="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC_aarch64_linux_android=$tools/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$tools/llvm-ar" >> "$GITHUB_ENV"
+
+      - name: Lint
+        run: cargo clippy -p sip-core -p app-core --locked --target "$TARGET" --keep-going -- -D warnings
