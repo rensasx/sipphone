@@ -2,6 +2,7 @@
 name = "app-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [features]
@@ -40,7 +41,7 @@ android-native-keyring-store = "2"
 windows-native-keyring-store = "1"
 
 [target.'cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))'.dependencies]
-zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+zbus-secret-service-keyring-store = { version = "2", features = ["crypto-rust"] }
 
 [lints]
 workspace = true

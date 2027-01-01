@@ -71,6 +71,32 @@ jobs:
           cp scripts/linux/launch.sh "$package/sipPhone"
           "$package/sipPhone" --check
 
+  oldest:
+    # The oldest Rust that `rust-version` and the README name still builds the application.
+    if: github.server_url == 'https://github.com'
+    name: oldest Rust, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      RUSTUP_TOOLCHAIN: "1.95"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo check --workspace --all-targets --locked
+
   mobile:
     # There is no mobile shell yet: what has to compile is the engine and the app without its UI.
     if: github.server_url == 'https://github.com'

@@ -58,7 +58,7 @@ crates/desktop-ui/   ──▶   crates/app-core/   ──▶   crates/sip-core/
 
 ### Prerequisites & Common Cargo Flags
 
-- **Rust toolchain:** Edition 2024 / Rust 1.92+ via [`rustup`](https://rustup.rs/).
+- **Rust toolchain:** Edition 2024 / Rust 1.95+ via [`rustup`](https://rustup.rs/).
 - **No external C media/SIP libraries:** SIP, RTP, SRTP, ICE, audio codecs, and sound processing are pure Rust.
 - **A C compiler is still required:** Three dependencies compile C code of their own: `ring` (cryptography for `rustls`, C and assembly), SQLite (`rusqlite` with `bundled`), and, on macOS only, `hidapi` (USB headsets; pure Rust on Windows and Linux). On Linux, `cpal` also links the system ALSA library. The prerequisites below cover all of this.
 - **Workspace profiles (`Cargo.toml`):** Release builds use `lto = "thin"` and `strip = "symbols"`. Dev builds compile DSP and crypto crates (`sonora*`, `ropus`, `nnnoiseless`, `crypto-bigint`, `rustfft`, etc.) at `opt-level = 3` so `cargo run` handles real-time 20 ms audio frames smoothly.

@@ -2,13 +2,14 @@
 name = "sip-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "UI-free SIP/RTP engine: registration, calls, media and audio behind a command/event contract."
 
 [dependencies]
 aes = "0.9.4"
 async-trait = "0.1"
-base64 = "0.22"
+base64 = "0.23"
 audio-codec-algorithms = "0.8.1"
 cpal = "0.18.2"
 ctr = "0.10.1"

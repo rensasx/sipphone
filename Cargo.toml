@@ -6,6 +6,8 @@ resolver = "2"
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# The oldest Rust that builds it: the `oldest` job of CI keeps this true.
+rust-version = "1.95"
 license = "GPL-3.0-only"
 
 [workspace.dependencies]

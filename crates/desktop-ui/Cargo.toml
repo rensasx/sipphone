@@ -2,6 +2,7 @@
 name = "desktop-ui"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 default-run = "sipPhone"
 
@@ -26,7 +27,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 hidapi = { version = "2.6.7", default-features = false, features = ["linux-native-basic-udev", "macos-shared-device", "windows-native"] }
 rfd = "0.18.0"
 # `ksni` (D-Bus) is the Linux backend; the default one needs a GTK main loop, which `iced` does not run.
-tray-icon = { version = "0.28.0", default-features = false, features = ["ksni"] }
+tray-icon = { version = "0.29.0", default-features = false, features = ["ksni"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Already in the tree through `ksni`; asks the session bus whether a tray is shown.
