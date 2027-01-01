@@ -197,7 +197,7 @@ fn prune_zero_days_is_rejected() {
 fn recording_exists_reflects_file_on_disk() {
     let conn = Connection::open_in_memory().expect("in-memory sqlite");
     run_migrations(&conn).expect("migrate");
-    let dir = std::env::temp_dir().join(format!("sipphone-db-rec-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-db-rec-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
     let existing = dir.join("exists.wav");
     fs::write(&existing, b"RIFF").expect("write dummy wav");

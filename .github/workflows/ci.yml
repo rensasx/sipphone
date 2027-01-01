@@ -67,9 +67,10 @@ jobs:
         run: |
           package="$RUNNER_TEMP/package"
           mkdir -p "$package"
-          cp target/debug/sipPhone "$package/sipPhone.bin"
-          cp scripts/linux/launch.sh "$package/sipPhone"
-          "$package/sipPhone" --check
+          app="$(sed -n 's/^pub const APP_NAME: &str = "\(.*\)";$/\1/p' crates/sip-core/src/config.rs)"
+          cp "target/debug/$app" "$package/$app.bin"
+          cp scripts/linux/launch.sh "$package/$app"
+          "$package/$app" --check
 
   oldest:
     # The oldest Rust that `rust-version` and the README name still builds the application.

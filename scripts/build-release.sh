@@ -5,9 +5,12 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPT="$ROOT_DIR/scripts/$(basename "${BASH_SOURCE[0]}")"
 cd "$ROOT_DIR"
 
-APP_NAME="sipPhone"
-BIN_NAME="sipPhone"
-BUNDLE_ID="com.sipphone.app"
+# The name lives in the engine; the binary has it too (`desktop-ui/tests/architecture.rs`).
+APP_NAME="$(sed -n 's/^pub const APP_NAME: &str = "\(.*\)";$/\1/p' crates/sip-core/src/config.rs)"
+[[ -n "$APP_NAME" ]] || { echo "no APP_NAME in crates/sip-core/src/config.rs" >&2; exit 1; }
+BIN_NAME="$APP_NAME"
+SLUG="$(printf '%s' "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr -d ' ')"
+BUNDLE_ID="com.${SLUG}.app"
 VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
 DIST_DIR="$ROOT_DIR/dist"
 # The install window of macOS, in points.
@@ -398,8 +401,8 @@ build_linux() {
     ensure_docker
     docker run --rm --platform linux/amd64 \
       -v "$ROOT_DIR":/workspace \
-      -v sipphone-linux-cargo:/usr/local/cargo/registry \
-      -v sipphone-linux-target:/workspace/target-linux \
+      -v "${SLUG}-linux-cargo":/usr/local/cargo/registry \
+      -v "${SLUG}-linux-target":/workspace/target-linux \
       -w /workspace \
       rust:1-bookworm \
       bash -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pkg-config libasound2-dev && CARGO_TARGET_DIR=/workspace/target-linux cargo build --release -p desktop-ui --bin $BIN_NAME && mkdir -p /workspace/target/$target/release && cp /workspace/target-linux/release/$BIN_NAME /workspace/target/$target/release/$BIN_NAME"

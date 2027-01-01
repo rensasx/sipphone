@@ -33,6 +33,14 @@ const OS_ONLY: &[&str] = &[
     "std::os::windows",
 ];
 
+/// A name made from the product's is built from `APP_NAME`, and a test names nothing after it, so
+/// that the project can go under another name.
+pub fn the_product_name_is_not_typed_by_hand(dir: &CrateDir) {
+    let mut files = dir.rust_files("src");
+    files.extend(dir.rust_files("tests"));
+    assert_unused(&files, &["\"sipphone-", "\"sipPhone-", "\"sipphone_"]);
+}
+
 /// Fails when a line of code in `files` (comments aside) names one of `forbidden`.
 pub fn assert_unused(files: &[Source], forbidden: &[&str]) {
     let mut offenders = Vec::new();

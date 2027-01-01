@@ -11,7 +11,7 @@ use crate::storage::secrets_of;
 
 /// An empty data folder whose files count as loaded.
 fn jobs(test: &str) -> (PathBuf, Jobs) {
-    let dir = std::env::temp_dir().join(format!("sipphone-jobs-{test}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-jobs-{test}-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
     let storage = Storage::new(Some(dir.clone()));
     assert!(matches!(storage.load_config(), Ok(None)));

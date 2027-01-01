@@ -16,7 +16,10 @@ mod screen;
 mod ui;
 
 /// Log filter used when `RUST_LOG` is unset or invalid.
-const DEFAULT_LOG_FILTER: &str = "sipPhone=info,app_core=info,sip_core=info,warn";
+const DEFAULT_LOG_FILTER: &str = concat!(
+    env!("CARGO_BIN_NAME"),
+    "=info,app_core=info,sip_core=info,warn"
+);
 /// `rsipstack` logs whole SIP messages, `Authorization` digests included, at INFO.
 const RAW_SIP_CAP: &str = "rsipstack=warn";
 

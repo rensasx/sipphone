@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn the_kernel_tells_a_card_of_the_computer_from_a_monitor_and_a_headset() {
-        let cards = std::env::temp_dir().join(format!("sipphone-cards-{}", std::process::id()));
+        let cards = std::env::temp_dir().join(format!("test-cards-{}", std::process::id()));
         let add = |card: &str, pcm: &str, id: &str| {
             let folder = cards.join(card).join(pcm);
             std::fs::create_dir_all(&folder).expect("a folder");

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-resolve_dir() {
+# The file that this script really is, also when it was started through a link.
+resolve_self() {
   local source_path="$1"
   if command -v readlink >/dev/null 2>&1 && readlink -f "$source_path" >/dev/null 2>&1; then
-    dirname -- "$(readlink -f "$source_path")"
+    readlink -f "$source_path"
     return
   fi
   local dir
@@ -13,14 +14,16 @@ resolve_dir() {
     source_path="$(readlink "$source_path")"
     [[ "$source_path" != /* ]] && source_path="$dir/$source_path"
   done
-  cd -P -- "$(dirname -- "$source_path")" && pwd
+  printf '%s/%s\n' "$(cd -P -- "$(dirname -- "$source_path")" && pwd)" "$(basename -- "$source_path")"
 }
 
-SCRIPT_DIR="$(resolve_dir "${BASH_SOURCE[0]}")"
-BIN="$SCRIPT_DIR/sipPhone.bin"
+# The package names this script after the product, and the binary beside it `<name>.bin`.
+SELF="$(resolve_self "${BASH_SOURCE[0]}")"
+APP="$(basename -- "$SELF")"
+BIN="$SELF.bin"
 
 if [[ ! -x "$BIN" ]]; then
-  printf 'sipPhone: missing or non-executable binary: %s\n' "$BIN" >&2
+  printf '%s: missing or non-executable binary: %s\n' "$APP" "$BIN" >&2
   exit 1
 fi
 
@@ -79,7 +82,7 @@ map_distro_token() {
 }
 
 detect_distro() {
-  local os_file="${SIPPHONE_OS_RELEASE:-/etc/os-release}"
+  local os_file="${APP_OS_RELEASE:-/etc/os-release}"
   local id="" id_like="" pretty="" line key val token mapped
 
   if [[ -r "$os_file" ]]; then
@@ -263,11 +266,11 @@ show_error() {
   printf '%s\n' "$msg" >&2
   if [[ ! -t 2 && ( -n "${WAYLAND_DISPLAY:-}" || -n "${DISPLAY:-}" ) ]]; then
     if command -v zenity >/dev/null 2>&1; then
-      zenity --error --title="sipPhone" --text="$msg" >/dev/null 2>&1 || true
+      zenity --error --title="$APP" --text="$msg" >/dev/null 2>&1 || true
     elif command -v kdialog >/dev/null 2>&1; then
-      kdialog --title "sipPhone" --error "$msg" >/dev/null 2>&1 || true
+      kdialog --title "$APP" --error "$msg" >/dev/null 2>&1 || true
     elif command -v notify-send >/dev/null 2>&1; then
-      notify-send -u critical "sipPhone" "$msg" >/dev/null 2>&1 || true
+      notify-send -u critical "$APP" "$msg" >/dev/null 2>&1 || true
     elif command -v xmessage >/dev/null 2>&1; then
       xmessage -center "$msg" >/dev/null 2>&1 || true
     fi
@@ -281,10 +284,10 @@ has_required_failures() {
 format_required_error() {
   local pkgs
   pkgs="$(packages_for_caps "$REQ_CAPS")"
-  printf 'sipPhone cannot start on %s.\n' "$DISTRO_NAME"
+  printf '%s cannot start on %s.\n' "$APP" "$DISTRO_NAME"
   if [[ -n "$GLIBC_ERRORS" ]]; then
     printf '\nSystem glibc is older than this binary requires (%s).\n' "$GLIBC_ERRORS"
-    printf 'Build from source on this system: cargo build --release -p desktop-ui --bin sipPhone\n'
+    printf 'Build from source on this system: cargo build --release -p desktop-ui --bin %s\n' "$APP"
   fi
   if [[ "$DISTRO_FAMILY" == "alpine" ]]; then
     printf '\nAlpine Linux uses musl libc; this binary requires glibc (install gcompat or build from source).\n'
@@ -343,7 +346,7 @@ if has_required_failures; then
 fi
 
 if [[ -n "$OPT_CAPS" && -t 2 ]]; then
-  printf "sipPhone: optional desktop services missing (%s); run '%s --check' for details.\n" \
+  printf "%s: optional desktop services missing (%s); run '%s --check' for details.\n" "$APP" \
     "$OPT_CAPS" "$0" >&2
 fi
 

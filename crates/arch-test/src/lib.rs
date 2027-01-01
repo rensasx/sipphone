@@ -13,7 +13,8 @@ pub use module_uses::{Uses, assert_one_way, module_uses};
 pub use privacy::nothing_private_is_published;
 pub use rules::{
     assert_unused, files_stay_within_line_limit, only_the_public_api_of_sip_core_is_used,
-    os_only_crates_stay_in_os_files, tests_stand_where_rust_looks_for_them, workarounds_in,
+    os_only_crates_stay_in_os_files, tests_stand_where_rust_looks_for_them,
+    the_product_name_is_not_typed_by_hand, workarounds_in,
     workarounds_name_the_version_in_use_and_say_when_they_go,
 };
 pub use security::{
@@ -43,6 +44,11 @@ macro_rules! shared_rules {
         #[test]
         fn workarounds_name_the_version_in_use_and_say_when_they_go() {
             $crate::workarounds_name_the_version_in_use_and_say_when_they_go(&$dir);
+        }
+
+        #[test]
+        fn the_product_name_is_not_typed_by_hand() {
+            $crate::the_product_name_is_not_typed_by_hand(&$dir);
         }
 
         #[test]

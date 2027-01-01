@@ -9,7 +9,7 @@ fn folder(chosen: &str) -> RecordingFolder {
 
 #[test]
 fn wav_header_matches_pcm_payload_length() {
-    let dir = std::env::temp_dir().join(format!("sipphone-wav-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-wav-test-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("sample.wav");
     let mut file = private_file::create(&path).unwrap();
@@ -32,7 +32,7 @@ fn wav_header_matches_pcm_payload_length() {
 
 #[test]
 fn pausing_and_resuming_keeps_one_file_per_call() {
-    let dir = std::env::temp_dir().join(format!("sipphone-rec-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-rec-test-{}", std::process::id()));
     let custom = dir.display().to_string();
 
     let part = |chunks: &[&[i16]]| {
@@ -73,7 +73,7 @@ fn pausing_and_resuming_keeps_one_file_per_call() {
 
 #[test]
 fn empty_recording_creates_no_file() {
-    let dir = std::env::temp_dir().join(format!("sipphone-empty-rec-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-empty-rec-{}", std::process::id()));
     let (parts, received) = tokio::sync::mpsc::unbounded_channel();
     drop(parts);
     let result = record_call(1, received, &folder(&dir.display().to_string())).unwrap();
@@ -83,7 +83,7 @@ fn empty_recording_creates_no_file() {
 
 #[test]
 fn read_wav_pcm_rejects_corrupt_or_missing_files() {
-    let dir = std::env::temp_dir().join(format!("sipphone-bad-wav-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-bad-wav-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
 
     let missing = dir.join("nope.wav");
@@ -107,7 +107,7 @@ fn read_wav_pcm_rejects_corrupt_or_missing_files() {
 #[test]
 fn recorded_file_is_owner_only() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = std::env::temp_dir().join(format!("sipphone-mode-rec-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-mode-rec-{}", std::process::id()));
     let (parts, received) = tokio::sync::mpsc::unbounded_channel();
     let (tx, rx) = tokio::sync::mpsc::channel(1);
     tx.try_send(RecordedAudio {

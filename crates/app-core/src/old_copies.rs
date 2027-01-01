@@ -57,7 +57,7 @@ mod tests {
 
     #[test]
     fn copies_go_when_they_are_old_and_nothing_else_does() {
-        let dir = std::env::temp_dir().join(format!("sipphone-old-copies-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("test-old-copies-{}", std::process::id()));
         fs::create_dir_all(&dir).expect("temp dir");
         let file = dir.join("lines.toml");
         let first = keep(&file, "one", day(1)).expect("copy");

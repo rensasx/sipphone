@@ -12,11 +12,14 @@ const BACKUP_FILTER: FileFilter = FileFilter {
     name: "TOML Config",
     extensions: &["toml"],
 };
-const BACKUP_FILE_NAME: &str = "sipphone-backup.toml";
+
+fn backup_file_name() -> String {
+    format!("{}-backup.toml", app_core::APP_NAME.to_lowercase())
+}
 
 /// Exports a selective `.toml` bundle to a user-chosen file.
 pub fn export_bundle_with_dialog(bundle: &ExportBundle) -> ShellResult<Option<PathBuf>> {
-    let Some(path) = file_dialog::save_file(&BACKUP_FILTER, BACKUP_FILE_NAME)? else {
+    let Some(path) = file_dialog::save_file(&BACKUP_FILTER, &backup_file_name())? else {
         return Ok(None);
     };
     write_bundle(&path, bundle)?;

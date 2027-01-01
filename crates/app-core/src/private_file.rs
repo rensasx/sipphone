@@ -53,8 +53,7 @@ mod tests {
     use std::fs;
 
     fn folder(name: &str) -> std::path::PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("sipphone-private-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("test-private-{name}-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

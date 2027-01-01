@@ -9,7 +9,7 @@ use crate::{Notice, StoredFile};
 
 /// An empty data folder.
 fn folder(test: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("sipphone-upgrade-{test}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-upgrade-{test}-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
     dir
 }

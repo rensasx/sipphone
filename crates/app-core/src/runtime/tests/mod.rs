@@ -253,7 +253,7 @@ fn recording_toggle_and_failure_send_set_recording_commands() {
     let mut core = AppCore::new(None).0;
     put_active(&mut core, 30);
     core.state.recording_dir = std::env::temp_dir()
-        .join(format!("sipphone-core-rec-{}", std::process::id()))
+        .join(format!("test-core-rec-{}", std::process::id()))
         .display()
         .to_string();
 

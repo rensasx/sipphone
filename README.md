@@ -257,11 +257,11 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 ## Data & Configuration Files
 
-sipPhone stores user data in the standard OS configuration directory (`directories::ProjectDirs::from("", "", "sipphone")`):
+sipPhone stores user data in the standard OS configuration directory (`directories::ProjectDirs::from("", "", APP_NAME)`):
 
-- **macOS:** `~/Library/Application Support/sipphone/`
+- **macOS:** `~/Library/Application Support/sipPhone/`
 - **Linux:** `~/.config/sipphone/`
-- **Windows:** `%APPDATA%\sipphone\config\`
+- **Windows:** `%APPDATA%\sipPhone\config\`
 
 | File | Purpose |
 |---|---|

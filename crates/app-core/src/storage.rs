@@ -35,7 +35,7 @@ const MAX_BUNDLE_BYTES: u64 = 32 * 1024 * 1024;
 
 /// The folder of this OS where the app keeps its data, unless the shell names another one.
 pub fn default_data_dir() -> Option<PathBuf> {
-    let dirs = directories::ProjectDirs::from("", "", "sipphone")?;
+    let dirs = directories::ProjectDirs::from("", "", sip_core::APP_NAME)?;
     Some(dirs.config_dir().to_path_buf())
 }
 

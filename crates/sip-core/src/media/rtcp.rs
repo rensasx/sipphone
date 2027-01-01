@@ -100,7 +100,7 @@ impl Rtcp {
             ssrc,
             // A random name, so the report does not tell the far end who or where we are
             // (RFC 7022).
-            cname: format!("sipphone-{ssrc:08x}"),
+            cname: format!("{}-{ssrc:08x}", crate::APP_NAME),
             sent_packets: 0,
             sent_octets: 0,
             last_rtp_timestamp: 0,

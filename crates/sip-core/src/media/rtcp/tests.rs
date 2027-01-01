@@ -53,7 +53,8 @@ fn the_report_ends_with_our_name_padded_to_whole_words() {
     assert_eq!(word(sdes, 4), US);
     assert_eq!(sdes[8], CNAME);
     let len = usize::from(sdes[9]);
-    assert_eq!(&sdes[10..10 + len], b"sipphone-aabbccdd");
+    let name = format!("{}-aabbccdd", crate::APP_NAME);
+    assert_eq!(&sdes[10..10 + len], name.as_bytes());
     assert_eq!(sdes.len() % 4, 0);
     assert_eq!(
         usize::from(u16::from_be_bytes([sdes[2], sdes[3]])) * 4 + 4,

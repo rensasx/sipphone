@@ -3,7 +3,7 @@ use super::*;
 /// A file that somebody has sent as a backup may be anything.
 #[test]
 fn what_is_no_backup_is_refused_whatever_it_is() {
-    let dir = std::env::temp_dir().join(format!("sipphone-no-backup-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-no-backup-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("a folder");
     let path = dir.join("backup.toml");
     let nested = format!("a = {}1{}", "[".repeat(100_000), "]".repeat(100_000));

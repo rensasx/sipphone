@@ -48,7 +48,7 @@ fn the_button_works_while_there_is_a_loudspeaker_or_the_call_is_on_it() {
 
 #[test]
 fn a_call_on_the_loudspeaker_looks_different() {
-    let folder = std::env::temp_dir().join(format!("sipphone-speaker-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("test-speaker-{}", std::process::id()));
     let looks_as_before = |active| {
         let state = active_call(Language::En, active, true);
         let picture = call_screen(&state).snapshot(&iced::Theme::Dark);

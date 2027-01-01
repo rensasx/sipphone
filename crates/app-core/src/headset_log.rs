@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn signals_are_added_until_the_file_is_full() {
-        let dir = std::env::temp_dir().join(format!("sipphone-headset-log-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("test-headset-log-{}", std::process::id()));
         let read = || fs::read_to_string(dir.join(FILE_NAME)).expect("the file");
         append(Some(&dir), &signal()).expect("written");
         append(Some(&dir), &signal()).expect("written");

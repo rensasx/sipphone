@@ -58,7 +58,7 @@ struct Bench {
 
 impl Bench {
     fn new(name: &str) -> Self {
-        let dir = format!("sipphone-follows-{name}-{}", std::process::id());
+        let dir = format!("test-follows-{name}-{}", std::process::id());
         Self {
             dir: std::env::temp_dir().join(dir),
             engine: SipHandle::start(EngineConfig::default()).expect("engine").0,
@@ -366,7 +366,7 @@ fn from_every_action_follows_what_followed_before() {
     if now == before {
         return;
     }
-    let path = std::env::temp_dir().join("sipphone-follows.txt");
+    let path = std::env::temp_dir().join("test-follows.txt");
     fs::write(&path, &now).expect("a new file");
     let differs = now
         .lines()

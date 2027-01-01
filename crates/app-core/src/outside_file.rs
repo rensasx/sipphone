@@ -31,7 +31,7 @@ mod tests {
 
     #[test]
     fn only_an_ordinary_file_of_a_sensible_size_is_read() {
-        let dir = std::env::temp_dir().join(format!("sipphone-outside-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("test-outside-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("ca.pem");
         fs::write(&path, b"1234").unwrap();

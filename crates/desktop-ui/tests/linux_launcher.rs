@@ -21,7 +21,7 @@ fn check(name: &str, libraries: &str) -> io::Result<(bool, String)> {
     fs::create_dir_all(&dir)?;
     let launcher = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/linux/launch.sh");
     fs::copy(launcher, dir.join("launcher"))?;
-    program(&dir.join("sipPhone.bin"), "#!/bin/sh\n")?;
+    program(&dir.join("launcher.bin"), "#!/bin/sh\n")?;
     program(&dir.join("ldd"), "#!/bin/sh\n")?;
     let others: String = (0..OTHER_LIBRARIES)
         .map(|n| format!("\tlibother{n}.so.1 (libc6) => /usr/lib/libother{n}.so.1\n"))
@@ -40,7 +40,7 @@ fn check(name: &str, libraries: &str) -> io::Result<(bool, String)> {
         .arg(dir.join("launcher"))
         .arg("--check")
         .env("PATH", path)
-        .env("SIPPHONE_OS_RELEASE", dir.join("no-such-file"))
+        .env("APP_OS_RELEASE", dir.join("no-such-file"))
         .env("WAYLAND_DISPLAY", "wayland-0")
         .env_remove("DBUS_SESSION_BUS_ADDRESS")
         .output()?;

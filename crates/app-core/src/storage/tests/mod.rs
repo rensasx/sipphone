@@ -11,7 +11,7 @@ use sip_core::Codec;
 mod foreign_backup;
 
 fn temp_contacts_path(test: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("sipphone-{test}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-{test}-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
     dir.join("contacts.json")
 }
@@ -85,7 +85,7 @@ fn only_passwords_that_there_are_go_to_be_saved() {
 /// The Keychain is not asked: both passwords are in the file and stay there.
 #[test]
 fn a_password_that_the_file_keeps_is_saved_there_again() {
-    let dir = std::env::temp_dir().join(format!("sipphone-secrets-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-secrets-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
     let mut state = AppState::new();
     state.lines = vec![crate::SipLine::new_template(LineId::from_u128(3), 1)];
@@ -227,7 +227,7 @@ fn export_bundle_toml_round_trip() {
 
 #[test]
 fn corrupt_config_and_lines_block_overwrite() {
-    let dir = std::env::temp_dir().join(format!("sipphone-corrupt-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-corrupt-{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temp dir");
 
     let cfg_path = dir.join("config.toml");
@@ -323,7 +323,7 @@ fn a_line_from_before_tells_its_state_and_picks_what_is_new() {
 
 #[test]
 fn atomic_save_leaves_no_tmp_file_and_sets_owner_only_mode() {
-    let dir = std::env::temp_dir().join(format!("sipphone-atomic-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("test-atomic-{}", std::process::id()));
     let path = dir.join("lines.toml");
     let guard = StoreGuard::new(StoredFile::Lines, Some(&dir));
     assert!(matches!(guard.load(parse_toml::<PersistedLines>), Ok(None)));
@@ -430,7 +430,7 @@ fn the_codec_order_is_saved_and_a_file_without_a_codec_gets_it_last_and_off() {
 
 #[test]
 fn two_data_folders_never_meet() {
-    let root = std::env::temp_dir().join(format!("sipphone-two-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("test-two-{}", std::process::id()));
     let [first, second] = ["a", "b"].map(|name| Storage::new(Some(root.join(name))));
     assert!(matches!(first.load_contacts(), Ok(None)));
     first.save_contacts(first.ticket(), &[]).expect("save");

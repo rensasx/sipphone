@@ -436,7 +436,7 @@ async fn trouble_is_answered_as_before() {
     if now == before {
         return;
     }
-    let path = std::env::temp_dir().join("sipphone-trouble.txt");
+    let path = std::env::temp_dir().join("test-trouble.txt");
     std::fs::write(&path, &now).expect("a new file");
     let differs = now
         .lines()

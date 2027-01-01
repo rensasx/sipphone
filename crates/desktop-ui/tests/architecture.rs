@@ -121,3 +121,19 @@ fn public_root_docs_have_no_private_or_lt_links() {
         }
     }
 }
+
+/// `Cargo.toml` cannot read a constant, so the program and its file properties are held to it here.
+#[test]
+fn the_program_is_named_after_the_product() {
+    let manifest = this_crate().read("Cargo.toml");
+    let name = app_core::APP_NAME;
+    for line in [
+        format!("default-run = \"{name}\""),
+        format!("name = \"{name}\""),
+        format!("ProductName = \"{name}\""),
+        format!("FileDescription = \"{name}\""),
+        format!("OriginalFilename = \"{name}.exe\""),
+    ] {
+        assert!(manifest.contains(&line), "Cargo.toml needs `{line}`");
+    }
+}
