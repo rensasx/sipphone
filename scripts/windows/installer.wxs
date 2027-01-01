@@ -7,6 +7,10 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
+    <!-- The picture beside the program in the list of installed apps. -->
+    <Icon Id="AppIcon.ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="$(var.Name)" />
     </StandardDirectory>
@@ -15,8 +19,9 @@
     <Feature Id="Main">
       <Component Directory="INSTALLFOLDER">
         <File Id="Program" Source="$(var.Exe)" Name="$(var.Name).exe" KeyPath="yes">
+          <!-- Not advertised: such a shortcut takes its icon from the program it points to. -->
           <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="$(var.Name)"
-                    Advertise="yes" WorkingDirectory="INSTALLFOLDER" />
+                    WorkingDirectory="INSTALLFOLDER" />
         </File>
       </Component>
     </Feature>

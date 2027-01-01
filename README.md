@@ -4,6 +4,8 @@
 
 <div align="center">
 
+<img src="screenshots/logo.png" width="128" alt="sipPhone logo">
+
 [![CI](https://github.com/rensasx/sipphone/actions/workflows/ci.yml/badge.svg)](https://github.com/rensasx/sipphone/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/rensasx/sipphone/main/Cargo.toml&query=%24.workspace.package%5B%22rust-version%22%5D&label=rust&suffix=%2B&color=orange)](Cargo.toml)
 [![License](https://img.shields.io/github/license/rensasx/sipphone)](LICENSE)
@@ -230,7 +232,7 @@ scripts/build-release.sh all
 | **Linux** | Not supported (requires macOS) | Cross-compiled (`cargo-xwin`, auto-installs `clang`/`lld`/`llvm` via `apt`) | Native (`cargo build`, installs `libasound2-dev` if missing) |
 | **Windows (Git Bash / MSYS2)** | Not supported (requires macOS) | Native (`cargo build`) | Docker (requires Docker running) |
 
-- **Output artifacts:** `dist/sipPhone-<version>-macos-<arch>.dmg`, `dist/sipPhone-<version>-windows-x64.zip`, `dist/sipPhone-<version>-linux-x64.tar.gz`.
+- **Output artifacts:** `dist/sipPhone-<version>-macos-<arch>.dmg`, `dist/sipPhone-<version>-windows-x64.zip` (on Windows also `.msi`), `dist/sipPhone-<version>-linux-x64.tar.gz`.
 - **Failure isolation:** In `all` mode, each target runs in its own isolated subshell so a failure on one platform never stops the others or packages a stale binary; any failed targets are reported at the end.
 - **macOS prerequisite:** [Homebrew](https://brew.sh/) must be installed beforehand if automated tool installation (`llvm`, `lld`, `colima`, `docker`) is needed.
 

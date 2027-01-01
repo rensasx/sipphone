@@ -197,7 +197,7 @@ fn build_tray_menu(
     ))
 }
 
-/// Generates a crisp 32x32 tray icon (monochrome circle-handset on macOS, color circle on Windows/Linux).
+/// The 32x32 tray icon: black on macOS, which recolours it, in colour elsewhere.
 fn build_tray_icon() -> crate::error::ShellResult<Icon> {
     const SIZE: u32 = 32;
     let monochrome = cfg!(target_os = "macos");

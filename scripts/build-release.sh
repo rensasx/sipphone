@@ -79,100 +79,21 @@ apt_install() {
 }
 
 generate_icns() {
-  local out_icns="$1"
-  if ! command -v iconutil >/dev/null 2>&1 || ! command -v sips >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
-    warn "iconutil/sips/python3 not available; skipping .icns generation"
+  local out_icns="$1" base_png="$2"
+  if ! command -v iconutil >/dev/null 2>&1 || ! command -v sips >/dev/null 2>&1; then
+    warn "iconutil/sips not available; skipping .icns generation"
     return 0
   fi
 
   local workdir
   workdir="$(mktemp -d)"
-  local base_png="$workdir/icon_1024.png"
   local iconset="$workdir/${APP_NAME}.iconset"
   mkdir -p "$iconset"
-
-  python3 - "$base_png" <<'PY'
-import math, struct, sys, zlib
-
-out_path = sys.argv[1]
-S = 512
-half = S * 0.5
-box_half = S * 0.44
-corner = S * 0.22
-aa = 1.5
-
-def sd_box(px, py):
-    qx = abs(px) - box_half + corner
-    qy = abs(py) - box_half + corner
-    return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - corner
-
-def sd_capsule(px, py, ax, ay, bx, by, r):
-    pax, pay = px - ax, py - ay
-    bax, bay = bx - ax, by - ay
-    denom = max(bax*bax + bay*bay, 1e-6)
-    h = max(0.0, min(1.0, (pax*bax + pay*bay) / denom))
-    return math.hypot(pax - bax*h, pay - bay*h) - r
-
-def sd_arc(px, py, rad, amin, amax, thick):
-    ang = math.atan2(py, px)
-    if amin <= ang <= amax:
-        return abs(math.hypot(px, py) - rad) - thick
-    s1, c1 = math.sin(amin), math.cos(amin)
-    s2, c2 = math.sin(amax), math.cos(amax)
-    d1 = math.hypot(px - rad*c1, py - rad*s1)
-    d2 = math.hypot(px - rad*c2, py - rad*s2)
-    return min(d1, d2) - thick
-
-def cov(d, w):
-    return max(0.0, min(1.0, (-d / w) + 0.5))
-
-rows = bytearray()
-for y in range(S):
-    rows.append(0)
-    py = y + 0.5
-    for x in range(S):
-        px = x + 0.5
-        d_b = sd_box(px - half, py - half)
-        bg_a = cov(d_b, aa)
-        if bg_a <= 0.0:
-            rows.extend((0, 0, 0, 0))
-            continue
-        t = max(0.0, min(1.0, (px + py) / (2.0 * S)))
-        r = 10.0 + (94.0 - 10.0) * t
-        g = 132.0 + (92.0 - 132.0) * t
-        b = 255.0 + (230.0 - 255.0) * t
-        nx = (px - half) / box_half
-        ny = (py - half) / box_half
-        d_h = min(
-            sd_arc(nx + 0.24, ny - 0.24, 0.58, -0.95, 0.02, 0.105),
-            sd_capsule(nx, ny, -0.33, -0.39, -0.21, -0.27, 0.115),
-            sd_capsule(nx, ny, 0.27, 0.21, 0.39, 0.33, 0.115),
-            sd_arc(nx + 0.06, ny - 0.06, 0.34, -1.35, -0.22, 0.055),
-            sd_arc(nx + 0.06, ny - 0.06, 0.54, -1.35, -0.22, 0.055),
-        )
-        ga = cov(d_h, aa / box_half)
-        rows.extend((
-            int(round(r + (255.0 - r) * ga)),
-            int(round(g + (255.0 - g) * ga)),
-            int(round(b + (255.0 - b) * ga)),
-            int(round(bg_a * 255.0)),
-        ))
-
-def chunk(tag, data):
-    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-ihdr = struct.pack(">IIBBBBB", S, S, 8, 6, 0, 0, 0)
-png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b"")
-with open(out_path, "wb") as f:
-    f.write(png)
-PY
 
   for sz in 16 32 128 256 512; do
     sips -z "$sz" "$sz" "$base_png" --out "$iconset/icon_${sz}x${sz}.png" >/dev/null
     local sz2=$((sz * 2))
-    if [ "$sz2" -le 512 ]; then
-      sips -z "$sz2" "$sz2" "$base_png" --out "$iconset/icon_${sz}x${sz}@2x.png" >/dev/null
-    fi
+    sips -z "$sz2" "$sz2" "$base_png" --out "$iconset/icon_${sz}x${sz}@2x.png" >/dev/null
   done
   iconutil -c icns "$iconset" -o "$out_icns"
   rm -rf "$workdir"
@@ -265,7 +186,10 @@ build_macos() {
   ensure_target "$target"
 
   log "Building $APP_NAME v$VERSION for macOS ($target)..."
-  cargo build --release --target "$target" -p desktop-ui --bin "$BIN_NAME"
+  # The build leaves a picture of the program's icon here.
+  mkdir -p "$ROOT_DIR/target"
+  local APP_ICON_PNG="$ROOT_DIR/target/app-icon.png"
+  APP_ICON_PNG="$APP_ICON_PNG" cargo build --release --target "$target" -p desktop-ui --bin "$BIN_NAME"
 
   # Outside dist/: macOS lists every .app it finds, so one left here shows up as a second copy
   # next to the installed one.
@@ -277,7 +201,7 @@ build_macos() {
 
   cp "target/$target/release/$BIN_NAME" "$contents/MacOS/$BIN_NAME"
   chmod +x "$contents/MacOS/$BIN_NAME"
-  generate_icns "$contents/Resources/${APP_NAME}.icns"
+  generate_icns "$contents/Resources/${APP_NAME}.icns" "$APP_ICON_PNG"
 
   cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -347,6 +271,10 @@ build_windows() {
   # The C runtime goes into the program: a fresh Windows may not have it.
   export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
   if [ "$HOST" = "windows" ]; then
+    # The build leaves the program's icon here for the installer.
+    mkdir -p "$ROOT_DIR/target"
+    APP_ICON_OUT="$(cygpath -w "$ROOT_DIR/target/app.ico")"
+    export APP_ICON_OUT
     cargo build --release --target "$target" -p desktop-ui --bin "$BIN_NAME"
   else
     ensure_windows_tools
@@ -388,7 +316,7 @@ build_msi() {
   rm -f "$out"
   wix build -arch x64 -pdbtype none \
     -d "Name=$APP_NAME" -d "Version=$VERSION" -d "UpgradeCode=$upgrade_code" \
-    -d "Exe=$(cygpath -w "$1")" \
+    -d "Exe=$(cygpath -w "$1")" -d "Icon=$APP_ICON_OUT" \
     -o "$(cygpath -w "$out")" "$(cygpath -w "$ROOT_DIR/scripts/windows/installer.wxs")"
   log "Windows installer ready: $out"
 }
