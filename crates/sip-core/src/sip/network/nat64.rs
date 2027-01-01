@@ -93,7 +93,7 @@ pub(in crate::sip) enum ToIpv4 {
     #[default]
     Direct,
     /// The device has IPv4 too, and an IPv6 socket reaches it under this form of the address (RFC
-    /// 4291 section 2.5.5.2). Not on Windows, where such a socket is for IPv6 alone.
+    /// 4291 section 2.5.5.2): `media::rtp::socket` opens it for both.
     Mapped,
     Nat64(Prefix),
 }

@@ -36,6 +36,8 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 serde.workspace = true
 sha1 = "0.11.0"
 sha2 = "0.11"
+# An IPv6 audio socket that reaches IPv4 too, also on Windows. The version of `tokio`.
+socket2 = "0.6"
 sonora = "0.3.0"
 thiserror.workspace = true
 tokio = { workspace = true, features = ["io-util"] }

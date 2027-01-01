@@ -177,7 +177,6 @@ async fn a_stun_server_tells_the_whole_address_behind_the_nat64() {
 }
 
 /// A server that is reached over IPv6 and has its audio on IPv4, for a device that has both.
-#[cfg(not(windows))]
 #[tokio::test]
 async fn a_device_with_both_reaches_audio_on_ipv4_from_a_call_over_ipv6() {
     let uas = Uas::start_with_audio(V6, (V4, V4), Answer::Accept).await;

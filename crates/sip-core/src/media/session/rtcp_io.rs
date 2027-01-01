@@ -8,6 +8,7 @@ use tokio::net::UdpSocket;
 
 use super::MediaStats;
 use crate::media::rtcp::Feedback;
+use crate::media::rtp::socket;
 use crate::media::security::srtp::Srtp;
 
 /// Seconds between RTCP reports (RFC 3550 §6.2 asks for at least 5 s on a call this small), and
@@ -55,12 +56,11 @@ pub(super) fn seal_rtcp(srtp: Option<&mut Srtp>, packet: Vec<u8>) -> Option<Vec<
 pub(super) fn bind_rtcp(rtp: &UdpSocket) -> Option<UdpSocket> {
     let local = rtp.local_addr().ok()?;
     let port = local.port().checked_add(1)?;
-    let socket = std::net::UdpSocket::bind((local.ip(), port))
+    let socket = socket::bind_udp((local.ip(), port).into())
         .inspect_err(
             |err| tracing::debug!(%err, port, "no RTCP port; the call runs without reports"),
         )
         .ok()?;
-    socket.set_nonblocking(true).ok()?;
     UdpSocket::from_std(socket).ok()
 }
 

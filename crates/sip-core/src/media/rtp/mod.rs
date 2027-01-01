@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 mod payload;
 mod plc;
+pub mod socket;
 pub use payload::PTIME_MS;
 pub use plc::Plc;
 

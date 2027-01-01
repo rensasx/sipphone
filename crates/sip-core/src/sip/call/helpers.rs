@@ -1,6 +1,6 @@
 //! Pure SIP/URI/socket helpers for call dialogs.
 
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::Mutex;
 
 use rsipstack::dialog::authenticate::Credential;
@@ -14,6 +14,7 @@ use super::identity::{self, Identity};
 use crate::CallEnd;
 use crate::contract::one_line;
 use crate::error::{SipError, SipResult};
+use crate::media::rtp::socket;
 use crate::sip::line::params::LineParams;
 use crate::sip::message::capabilities::has_tag;
 use crate::sip::message::phrase;
@@ -177,12 +178,12 @@ pub(super) async fn refuse(tx: &mut Transaction, status: StatusCode, headers: Ve
 }
 
 pub(super) async fn bind_rtp(local_ip: IpAddr) -> SipResult<UdpSocket> {
-    let any = if local_ip.is_ipv4() {
-        "0.0.0.0:0"
-    } else {
-        "[::]:0"
+    let any: IpAddr = match local_ip {
+        IpAddr::V4(_) => Ipv4Addr::UNSPECIFIED.into(),
+        IpAddr::V6(_) => Ipv6Addr::UNSPECIFIED.into(),
     };
-    UdpSocket::bind(any).await.map_err(sip_err)
+    let socket = socket::bind_udp((any, 0).into()).map_err(sip_err)?;
+    UdpSocket::from_std(socket).map_err(sip_err)
 }
 
 pub(super) fn end_from_reason(state: &DialogState) -> CallEnd {
