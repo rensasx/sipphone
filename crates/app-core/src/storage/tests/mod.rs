@@ -2,6 +2,7 @@
 
 use std::num::{NonZeroU16, NonZeroU32};
 
+use super::keychain::Keychain;
 use super::secrets::SecretKind;
 use super::*;
 use crate::AppState;
@@ -58,7 +59,7 @@ fn passwords_live_in_lines_toml_and_come_back_by_line_id() {
         first.password.is_empty() && first.turn.password.is_empty(),
         "the model never carries them from disk"
     );
-    secrets::restore(first, &found);
+    secrets::restore(&Keychain::default(), first, &found);
     assert_eq!(first.password, "pw-three");
     assert_eq!(first.turn.password, "turn-three");
     assert!(first.has_password && first.turn.has_password);

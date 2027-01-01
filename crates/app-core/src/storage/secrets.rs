@@ -6,7 +6,7 @@ use keyring_core::Entry;
 use tracing::warn;
 use zeroize::Zeroizing;
 
-use super::keychain;
+use super::keychain::Keychain;
 use crate::{AppError, AppResult, LineId, PersistedLines, SipLine};
 
 const KEYRING_SERVICE: &str = sip_core::APP_NAME;
@@ -46,12 +46,12 @@ impl SecretKind {
         }
     }
 
-    fn keyring_entry(self, line_id: LineId) -> AppResult<Entry> {
+    fn keyring_entry(self, keychain: &Keychain, line_id: LineId) -> AppResult<Entry> {
         let name = match self {
             Self::Sip => format!("line-{line_id}"),
             Self::Turn => format!("line-{line_id}-turn"),
         };
-        keychain::entry(KEYRING_SERVICE, &name).map_err(in_keyring)
+        keychain.entry(KEYRING_SERVICE, &name).map_err(in_keyring)
     }
 }
 
@@ -115,7 +115,7 @@ fn stored_line_id(line: &toml::Value) -> Option<LineId> {
 }
 
 /// Gives a loaded line its passwords. One that the file has is used and the Keychain is not touched.
-pub(super) fn restore(line: &mut SipLine, in_file: &FileSecrets) {
+pub(super) fn restore(keychain: &Keychain, line: &mut SipLine, in_file: &FileSecrets) {
     let id = line.id;
     for kind in SecretKind::ALL {
         let (password, is_saved) = kind.of(line);
@@ -123,7 +123,7 @@ pub(super) fn restore(line: &mut SipLine, in_file: &FileSecrets) {
             password.clone_from(secret);
             *is_saved = true;
         } else if *is_saved {
-            let entry = kind.keyring_entry(id);
+            let entry = kind.keyring_entry(keychain, id);
             match entry.and_then(|entry| entry.get_password().map_err(in_keyring)) {
                 Ok(secret) => *password = secret,
                 Err(err) => warn!(line_id = %id, ?kind, %err, "failed to load a password"),
@@ -133,10 +133,10 @@ pub(super) fn restore(line: &mut SipLine, in_file: &FileSecrets) {
 }
 
 /// Stores each password in the OS Keychain and returns the ones it could not store.
-pub(super) fn save_to_keyring(secrets: Vec<LineSecret>) -> Vec<LineSecret> {
+pub(super) fn save_to_keyring(keychain: &Keychain, secrets: Vec<LineSecret>) -> Vec<LineSecret> {
     let mut failed = Vec::new();
     for secret in secrets {
-        let entry = secret.kind.keyring_entry(secret.line_id);
+        let entry = secret.kind.keyring_entry(keychain, secret.line_id);
         let stored = entry.and_then(|entry| entry.set_password(&secret.text).map_err(in_keyring));
         if let Err(err) = stored {
             let (line_id, kind) = (secret.line_id, secret.kind);
@@ -148,15 +148,15 @@ pub(super) fn save_to_keyring(secrets: Vec<LineSecret>) -> Vec<LineSecret> {
 }
 
 /// Removes the passwords of a line from the OS Keychain. All are tried; the first refusal is told.
-pub(super) fn forget(line_id: LineId) -> AppResult<()> {
+pub(super) fn forget(keychain: &Keychain, line_id: LineId) -> AppResult<()> {
     let mut result = Ok(());
     for kind in SecretKind::ALL {
-        let deleted =
-            kind.keyring_entry(line_id)
-                .and_then(|entry| match entry.delete_credential() {
-                    Err(keyring_core::Error::NoEntry) => Ok(()),
-                    deleted => deleted.map_err(in_keyring),
-                });
+        let deleted = kind.keyring_entry(keychain, line_id).and_then(|entry| {
+            match entry.delete_credential() {
+                Err(keyring_core::Error::NoEntry) => Ok(()),
+                deleted => deleted.map_err(in_keyring),
+            }
+        });
         if let Err(err) = deleted {
             warn!(%line_id, ?kind, %err, "failed to delete a password from OS keyring");
             result = result.and(Err(err));

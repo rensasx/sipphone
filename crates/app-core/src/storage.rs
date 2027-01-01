@@ -26,6 +26,7 @@ use crate::{
 mod keychain;
 mod secrets;
 
+use keychain::Keychain;
 use secrets::{FileSecrets, lines_toml, secrets_in_file};
 pub(crate) use secrets::{LineSecret, secrets_of};
 
@@ -218,6 +219,7 @@ pub(crate) struct Storage {
     contacts: StoreGuard,
     last_ticket: AtomicU64,
     pub(crate) calls: CallsDb,
+    keychain: Keychain,
 }
 
 impl Storage {
@@ -230,6 +232,7 @@ impl Storage {
             contacts: StoreGuard::new(StoredFile::Contacts, dir),
             last_ticket: AtomicU64::new(0),
             calls: CallsDb::new(dir),
+            keychain: Keychain::default(),
             data_dir,
         }
     }
@@ -279,7 +282,7 @@ impl Storage {
         };
 
         for line in &mut data.lines {
-            secrets::restore(line, &file_passwords);
+            secrets::restore(&self.keychain, line, &file_passwords);
         }
 
         Ok(Some(Loaded { data, notice }))
@@ -296,7 +299,7 @@ impl Storage {
     ) -> AppResult<()> {
         self.lines.ensure_loaded()?;
         let _turn = self.lines.supersede(ticket);
-        secrets::forget(line_id)
+        secrets::forget(&self.keychain, line_id)
     }
 
     /// The passwords that are currently kept in `lines.toml`.
@@ -326,7 +329,7 @@ impl Storage {
         let (mut for_file, for_keychain): (Vec<_>, Vec<_>) = passwords
             .into_iter()
             .partition(|secret| in_file.contains_key(&(secret.line_id, secret.kind)));
-        for_file.extend(secrets::save_to_keyring(for_keychain));
+        for_file.extend(secrets::save_to_keyring(&self.keychain, for_keychain));
         let text = Zeroizing::new(lines_toml(data, &for_file)?);
         self.lines.save(&text)
     }
