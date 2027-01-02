@@ -16,4 +16,7 @@ pub fn take_quit_requested() -> bool {
     false
 }
 
+/// Nothing of the OS has to be told.
+pub fn set_quitting() {}
+
 pub fn elevate_floating_window(_window: &dyn HasWindowHandle) {}

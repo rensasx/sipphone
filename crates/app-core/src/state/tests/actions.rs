@@ -228,14 +228,20 @@ fn persistence_round_trip_and_selective_bundle() {
     });
     assert!(bundle_no_pw.passwords.is_empty() && bundle_no_pw.turn_passwords.is_empty());
 
-    // Export with passwords includes it; import restores only when flag is enabled.
+    // Export with passwords includes it; an import takes it without the flag.
     let bundle_with_pw = state.to_export_bundle(everything);
     assert_eq!(bundle_with_pw.passwords.len(), 1);
     assert_eq!(bundle_with_pw.turn_passwords.len(), 1);
 
     let mut target = AppState::new();
     target.active_line = 99;
-    target.apply_export_bundle(bundle_with_pw, everything);
+    target.apply_export_bundle(
+        bundle_with_pw,
+        BackupSelection {
+            passwords: false,
+            ..everything
+        },
+    );
     assert_eq!(target.active_line, 0);
     assert_eq!(target.lines[0].status, LineStatus::Connecting);
     assert_eq!(target.lines[0].password, "dummy-pass");
@@ -270,6 +276,7 @@ fn an_import_takes_no_paths_and_names_what_the_user_has_to_agree_to() {
     let both = ImportRisks {
         auto_answer: true,
         certificates: true,
+        shorter_retention: None,
     };
     assert_eq!(state.import_risks(&risky, all), both);
     let only_lines = BackupSelection {
@@ -368,6 +375,7 @@ fn a_saved_line_gets_defaults_for_what_was_left_empty() {
 
     let saved = &state.lines[0];
     assert_eq!(saved.label, "Line 1");
+    assert_eq!(saved.display_name, "Line 1");
     assert_eq!(saved.username, "200");
     assert_eq!(saved.sip_server, "pbx.example");
     assert_eq!(saved.inbound_proxy, "out.local");
@@ -407,4 +415,19 @@ fn picking_and_switching_lines_moves_the_active_one() {
     assert_eq!(state.active_line, 1);
     state.apply(AppAction::ToggleLineEnabled(1));
     assert_eq!(state.active_line, 0);
+}
+
+#[test]
+fn a_new_retention_period_removes_older_calls_at_once() {
+    let mut state = AppState::new();
+    let week = state.apply(AppAction::SetHistoryRetention(HistoryRetention::Days7));
+    assert!(matches!(
+        week[..],
+        [
+            Effect::Run(JobKind::PruneCalls(7)),
+            Effect::Save(StoredFile::Config)
+        ]
+    ));
+    let forever = state.apply(AppAction::SetHistoryRetention(HistoryRetention::Forever));
+    assert!(matches!(forever[..], [Effect::Save(StoredFile::Config)]));
 }

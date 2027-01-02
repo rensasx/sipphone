@@ -114,6 +114,26 @@ fn a_line_is_edited_as_a_draft_and_saved_as_a_whole() {
 }
 
 #[test]
+fn the_display_name_follows_the_name_of_the_line_until_it_is_typed() {
+    let mut phone = Phone::new();
+    phone.act(ScreenAction::OpenNewLineModal);
+    let shown = |phone: &Phone| {
+        let draft = &phone.screen.line_modal.as_ref().expect("open").draft;
+        draft.display_name.clone()
+    };
+    assert_eq!(shown(&phone), "Line 1");
+    phone.act(ScreenAction::UpdateDraftLabel(typed("Office")));
+    assert_eq!(shown(&phone), "Office");
+    phone.act(ScreenAction::UpdateDraftDisplayName(typed("Alice")));
+    phone.act(ScreenAction::UpdateDraftLabel(typed("Home")));
+    assert_eq!(shown(&phone), "Alice");
+    // Cleared, it follows again.
+    phone.act(ScreenAction::UpdateDraftDisplayName(typed("")));
+    phone.act(ScreenAction::UpdateDraftLabel(typed("Desk")));
+    assert_eq!(shown(&phone), "Desk");
+}
+
+#[test]
 fn nat_and_dtls_settings_are_saved_with_the_line() {
     let mut phone = Phone::new();
     phone.act(ScreenAction::ToggleDraftIce);
@@ -228,12 +248,46 @@ fn the_backup_parts_and_the_days_are_chosen_on_screen() {
     assert!(phone.screen.backup_sel.passwords && !phone.screen.backup_sel.contacts);
 
     phone.act(ScreenAction::UpdatePruneDaysInput(typed("1a2b3")));
-    let asked = phone.act(ScreenAction::PruneOldCallsNow);
-    assert!(matches!(asked.as_slice(), [AppAction::PruneCalls(123)]));
+    assert!(
+        phone.act(ScreenAction::PruneOldCallsNow).is_empty(),
+        "asked"
+    );
+    let told = phone.act(ScreenAction::ConfirmHistoryDelete);
+    assert!(matches!(told.as_slice(), [AppAction::PruneCalls(123)]));
     for nothing in ["", "0"] {
         phone.act(ScreenAction::UpdatePruneDaysInput(typed(nothing)));
         assert!(phone.act(ScreenAction::PruneOldCallsNow).is_empty());
     }
+}
+
+#[test]
+fn nothing_leaves_the_history_without_a_yes() {
+    use app_core::HistoryRetention;
+
+    let mut phone = Phone::new();
+    let week = HistoryDelete::Keep(HistoryRetention::Days7);
+    for refusal in [
+        ScreenAction::CancelHistoryDelete,
+        ScreenAction::CloseSettings,
+    ] {
+        for delete in [HistoryDelete::All, HistoryDelete::OlderThan(1), week] {
+            let asked = phone.act(ScreenAction::AskHistoryDelete(delete));
+            assert!(asked.is_empty(), "{delete:?}");
+            assert_eq!(phone.screen.pending_delete, Some(delete));
+            phone.act(refusal.clone());
+            let late = phone.act(ScreenAction::ConfirmHistoryDelete);
+            assert!(late.is_empty(), "{delete:?} {refusal:?}");
+        }
+    }
+    phone.act(ScreenAction::AskHistoryDelete(week));
+    phone.act(ScreenAction::ConfirmHistoryDelete);
+    assert_eq!(phone.app.history_retention, HistoryRetention::Days7);
+
+    // A longer period loses nothing, so there is nothing to ask.
+    let year = HistoryDelete::Keep(HistoryRetention::Days365);
+    phone.act(ScreenAction::AskHistoryDelete(year));
+    assert_eq!(phone.app.history_retention, HistoryRetention::Days365);
+    assert!(phone.screen.pending_delete.is_none());
 }
 
 #[test]

@@ -1,8 +1,18 @@
 //! Lithuanian texts of the topics that have a struct of their own.
 
 use crate::ui::i18n::{
-    DndStrings, LoudspeakerStrings, NoticeStrings, SignalingStrings, StatisticsStrings,
-    StatusStrings, TurnStrings,
+    DeleteStrings, DndStrings, LoudspeakerStrings, NoticeStrings, SignalingStrings,
+    StatisticsStrings, StatusStrings, TurnStrings,
+};
+
+pub(super) const DELETE: DeleteStrings = DeleteStrings {
+    yes: "Taip",
+    no: "Ne",
+    all: "Ištrinti iš istorijos visus skambučius?",
+    older: "Ištrinti iš istorijos senesnius nei {days} d. skambučius?",
+    keep_shorter: "Ištrinti senesnius nei {days} d. skambučius dabar ir trinti juos toliau?",
+    is_final: "Atkurti nebus galima. Įrašų failai lieka savo aplanke.",
+    by_import: "Faile nustatyta „Saugoti skambučius“: {new}, o dabar pas jus: {now}. Todėl senesni nei {days} d. skambučiai bus visam laikui ištrinti.",
 };
 
 pub(super) const DND: DndStrings = DndStrings {

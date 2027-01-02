@@ -18,7 +18,7 @@ pub use context_menu::{DialMenuLabels, DialMenuLine, HAS_NATIVE_DIAL_MENU, show_
 pub use headset::{Headset, HeadsetButton, HeadsetLights};
 pub use icon::render_app_icon_rgba;
 pub use os_shell::{
-    WindowTraits, elevate_floating_window, install_app_handlers, set_dock_icon,
+    WindowTraits, elevate_floating_window, install_app_handlers, set_dock_icon, set_quitting,
     take_dock_reopen_requested, take_quit_requested,
 };
 pub use pickers::{

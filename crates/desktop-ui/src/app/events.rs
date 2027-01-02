@@ -2,6 +2,7 @@
 
 use iced::{Point, Size, Task, window};
 
+use super::actions::ShellSettings;
 use super::hiding::AppWindows;
 use super::sip::SipEvents;
 use super::tasks::{check_tray_task, detect_system_theme_task, run_jobs};
@@ -87,6 +88,10 @@ impl Shell {
             }
             ShellMessage::OsRequest => self.take_os_requests(),
             ShellMessage::CheckMinimized => self.check_minimized_task(),
+            ShellMessage::CheckAway => {
+                self.check_away();
+                Task::none()
+            }
             ShellMessage::Quit => iced::exit(),
             ShellMessage::CheckSystemTheme => detect_system_theme_task(),
             ShellMessage::Actions(actions) => Task::batch(
@@ -119,12 +124,13 @@ impl Shell {
     pub(super) fn dispatch(&mut self, action: AppAction) -> Task<ShellMessage> {
         let before = CallOnScreen::of(self.core.state());
         let dnd_before = self.core.state().dnd;
+        let settings_before = ShellSettings::of(self.core.state());
         let jobs = self.core.handle(action.clone());
         self.screen.follow(&action, before, self.core.state());
         if let Some(events) = self.core.take_events() {
             self.sip_events = Some(SipEvents::new(events));
         }
-        let own_task = self.follow_action(&action);
+        let own_task = self.follow_settings(settings_before);
         self.sync_headset();
         if matches!(
             action,
@@ -167,11 +173,9 @@ impl Shell {
             }
             _ => window::Position::Default,
         };
-        let mut blf_settings =
-            native_window_settings(Size::new(CONSOLE_WIDTH, WINDOW_HEIGHT), position);
-        if self.core.state().always_on_top {
-            blf_settings.level = window::Level::AlwaysOnTop;
-        }
+        let on_top = self.core.state().always_on_top;
+        let blf_settings =
+            native_window_settings(Size::new(CONSOLE_WIDTH, WINDOW_HEIGHT), position, on_top);
         let (blf_id, open_task) = window::open(blf_settings);
         self.blf_id = Some(blf_id);
         open_task.map(ShellMessage::BlfOpened)
@@ -246,22 +250,26 @@ impl Shell {
             }
             window::Event::Focused => {
                 self.focused_window = Some(id);
+                let raise_task = self.raise_windows_task(id);
                 let floating_task = if id == self.main_id || Some(id) == self.blf_id {
                     self.window_is_back()
                 } else {
                     self.sync_floating_windows()
                 };
                 if self.core.state().theme_mode == ThemeMode::System {
-                    Task::batch([detect_system_theme_task(), floating_task])
+                    Task::batch([detect_system_theme_task(), raise_task, floating_task])
                 } else {
-                    floating_task
+                    Task::batch([raise_task, floating_task])
                 }
             }
             window::Event::Unfocused => {
                 if self.focused_window == Some(id) {
                     self.focused_window = None;
                 }
-                self.check_minimized_soon_task()
+                Task::batch([
+                    self.check_away_soon_task(),
+                    self.check_minimized_soon_task(),
+                ])
             }
             _ => Task::none(),
         }
@@ -270,10 +278,14 @@ impl Shell {
     /// Takes what the OS has left for the app: a button of the headset, a tray menu item, a
     /// click on the Dock, a quit request or another appearance.
     fn take_os_requests(&mut self) -> Task<ShellMessage> {
-        if take_quit_requested() || take_quit_asked() {
+        // The installer has asked the user already.
+        if take_quit_asked() {
             return self.quit_task();
         }
         let mut tasks = vec![self.take_headset_buttons()];
+        if take_quit_requested() {
+            tasks.push(self.dispatch_screen(ScreenAction::AskQuit));
+        }
         if take_theme_changed() && self.core.state().theme_mode == ThemeMode::System {
             tasks.push(detect_system_theme_task());
         }
@@ -286,7 +298,7 @@ impl Shell {
                 TrayAction::ToggleLine(idx) => {
                     self.update(ShellMessage::Action(AppAction::ToggleLineEnabled(idx)))
                 }
-                TrayAction::Quit => self.quit_task(),
+                TrayAction::Quit => self.dispatch_screen(ScreenAction::AskQuit),
             });
         }
         let reopened = self.windows == AppWindows::Hidden && take_dock_reopen_requested();

@@ -27,6 +27,7 @@ pub(super) fn test_shell() -> Shell {
         settings_id: None,
         statistics_windows: HashMap::new(),
         windows: AppWindows::Shown,
+        away: false,
         window_traits: WindowTraits::CURRENT,
         tray_visible: false,
         reopen_console: false,
@@ -448,4 +449,42 @@ fn the_menu_shows_contacts_where_the_dock_does() {
         assert_eq!(shell.screen.nav, NavTab::Phone, "the phone stays");
         assert_eq!(shell.screen.console_tab, tab);
     }
+}
+
+#[test]
+fn the_windows_of_the_app_go_and_come_together() {
+    let mut shell = test_shell();
+    let _ = shell.update(ShellMessage::Screen(ScreenAction::OpenSettings));
+    let _ = shell.update(ShellMessage::OpenSettingsBeside(None));
+    let settings = shell.settings_id.expect("an open window");
+    assert_eq!(shell.app_windows().count(), 2);
+
+    // The focus moves from one window to the other: the app was never left.
+    let main = shell.main_id;
+    let unfocused = ShellMessage::WindowEvent(settings, window::Event::Unfocused);
+    let focused = ShellMessage::WindowEvent(main, window::Event::Focused);
+    let _ = shell.update(unfocused.clone());
+    let _ = shell.update(focused.clone());
+    let _ = shell.update(ShellMessage::CheckAway);
+    assert!(!shell.away);
+
+    let _ = shell.update(ShellMessage::WindowEvent(main, window::Event::Unfocused));
+    let _ = shell.update(ShellMessage::CheckAway);
+    assert!(shell.away);
+    let _ = shell.update(focused);
+    assert!(!shell.away, "the windows were raised");
+
+    // Minimizing any window puts all of them away.
+    let _ = shell.update(ShellMessage::WindowMinimized(settings, Some(true)));
+    assert_ne!(shell.windows, AppWindows::Shown);
+    assert!(shell.settings_id.is_none() && shell.screen.settings_open);
+}
+
+#[test]
+fn quitting_is_asked_first_and_escape_says_no() {
+    let mut shell = test_shell();
+    let _ = shell.update(ShellMessage::Screen(ScreenAction::AskQuit));
+    assert!(shell.screen.asking_quit);
+    let _ = shell.update(ShellMessage::Screen(ScreenAction::CancelQuit));
+    assert!(!shell.screen.asking_quit);
 }

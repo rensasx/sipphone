@@ -3,6 +3,7 @@
 pub mod app_menu;
 pub mod bottom_dock;
 pub mod clock;
+pub mod confirm;
 pub mod console;
 pub mod dialer;
 pub mod display_unit;
@@ -10,6 +11,7 @@ pub mod file_alert;
 pub mod history;
 pub mod in_call;
 pub mod parking;
+pub mod quit_question;
 pub mod settings;
 pub mod state_chip;
 pub mod statistics;

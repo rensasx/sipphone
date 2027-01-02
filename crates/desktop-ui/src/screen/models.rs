@@ -4,7 +4,7 @@ use std::marker::PhantomData;
 use std::num::{NonZeroU16, NonZeroU32};
 use std::str::FromStr;
 
-use app_core::{AppAction, BackupSelection, ExportBundle, SipLine};
+use app_core::{AppAction, BackupSelection, ExportBundle, HistoryRetention, SipLine};
 
 /// Whether Settings have a window of their own; elsewhere they cover the phone.
 pub const SETTINGS_WINDOW: bool = !cfg!(any(target_os = "android", target_os = "ios"));
@@ -167,6 +167,25 @@ impl<T: FromStr + ToString> NumberText<T> {
 
     pub fn is_valid(&self) -> bool {
         self.value().is_ok()
+    }
+}
+
+/// A deletion from the call history that waits for the user's yes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoryDelete {
+    All,
+    OlderThan(u64),
+    /// Keeping calls for a shorter time from now on.
+    Keep(HistoryRetention),
+}
+
+impl HistoryDelete {
+    pub fn into_action(self) -> AppAction {
+        match self {
+            Self::All => AppAction::ClearHistory,
+            Self::OlderThan(days) => AppAction::PruneCalls(days),
+            Self::Keep(period) => AppAction::SetHistoryRetention(period),
+        }
     }
 }
 

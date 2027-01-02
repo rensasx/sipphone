@@ -48,6 +48,8 @@ const MINIMIZED_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 /// When they are asked after one lost the focus, as a minimized one does. By then the OS has
 /// finished moving it.
 const MINIMIZED_CHECK_DELAY: Duration = Duration::from_secs(1);
+/// Longer than the focus takes from one window of the app to another.
+const AWAY_CHECK_DELAY: Duration = Duration::from_millis(200);
 
 const PHONE_WIDTH: f32 = 440.0;
 const CONSOLE_WIDTH: f32 = 440.0;
@@ -83,6 +85,8 @@ struct Shell {
     /// The console window was open when the windows were put away by closing them.
     reopen_console: bool,
     focused_window: Option<window::Id>,
+    /// The focus is in another program.
+    away: bool,
     monitor_size: Option<Size>,
     tray: Option<AppTray>,
     app_menu: Option<AppMenu>,
@@ -118,6 +122,7 @@ enum ShellMessage {
     /// The OS has left something to be taken (`backend::wake`).
     OsRequest,
     CheckMinimized,
+    CheckAway,
     CheckTray,
     TrayVisibilityChecked(Option<bool>),
     /// The SIP engine finished unregistering; the app may exit.
@@ -127,12 +132,14 @@ enum ShellMessage {
 
 impl Shell {
     fn new() -> (Self, Task<ShellMessage>) {
+        // The settings are read first: the first window already looks and behaves as chosen.
+        let (core, jobs) = AppCore::new(app_core::default_data_dir());
         let win_settings = native_window_settings(
             Size::new(PHONE_WIDTH, WINDOW_HEIGHT),
             window::Position::Centered,
+            core.state().always_on_top,
         );
         let (main_id, open_task) = window::open(win_settings);
-        let (core, jobs) = AppCore::new(app_core::default_data_dir());
 
         (
             Self {
@@ -150,6 +157,7 @@ impl Shell {
                 tray_visible: false,
                 reopen_console: false,
                 focused_window: Some(main_id),
+                away: false,
                 monitor_size: None,
                 tray: None,
                 app_menu: None,
@@ -320,14 +328,15 @@ impl Shell {
         } else if let Some(call_id) = self.statistics_call(id) {
             widgets::statistics::view(self.view_state(), call_id, p).map(ShellMessage::Screen)
         } else {
-            phone_view(
+            let phone = phone_view(
                 self.view_state(),
                 p,
                 self.blf_id.is_some(),
                 self.context_menu_pos,
-            )
-            .map(ShellMessage::Screen)
+            );
+            widgets::quit_question::over(phone, self.view_state(), p).map(ShellMessage::Screen)
         };
+        // Where the keys were pressed.
         container(ui_keys::root(id, inner))
             .width(Length::Fill)
             .height(Length::Fill)

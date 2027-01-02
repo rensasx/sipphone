@@ -2,6 +2,7 @@
 
 use iced::{Point, Size, Task, window};
 
+use super::hiding::AppWindows;
 use super::windows::native_window_settings;
 use super::{CONSOLE_WIDTH, Shell, ShellMessage, WINDOW_GAP_PX};
 use crate::ui::widgets::{WINDOW_HEIGHT, statistics::WINDOW_WIDTH};
@@ -11,10 +12,12 @@ const CASCADE_STEP: f32 = 28.0;
 impl Shell {
     /// Makes the windows and the engine follow the state after an action.
     pub(super) fn sync_statistics(&mut self) -> Task<ShellMessage> {
+        // Put away with the other windows, they come back with them.
+        let shown = self.windows == AppWindows::Shown;
         let state = self.core.state();
         let mut tasks: Vec<Task<ShellMessage>> = self
             .statistics_windows
-            .extract_if(|call_id, _| !state.has_statistics_window(*call_id))
+            .extract_if(|call_id, _| !shown || !state.has_statistics_window(*call_id))
             .map(|(_, id)| window::close(id))
             .collect();
         if self.calls_without_window().next().is_some() {
@@ -27,6 +30,7 @@ impl Shell {
         self.core
             .state()
             .statistics_calls()
+            .filter(|_| self.windows == AppWindows::Shown)
             .filter(|call_id| !self.statistics_windows.contains_key(call_id))
     }
 
@@ -63,11 +67,9 @@ impl Shell {
             let position = beside
                 .map(|place| Point::new(place.x + step, place.y + step))
                 .map_or(window::Position::Default, window::Position::Specific);
-            let mut settings =
-                native_window_settings(Size::new(WINDOW_WIDTH, WINDOW_HEIGHT), position);
-            if self.core.state().always_on_top {
-                settings.level = window::Level::AlwaysOnTop;
-            }
+            let size = Size::new(WINDOW_WIDTH, WINDOW_HEIGHT);
+            let on_top = self.core.state().always_on_top;
+            let settings = native_window_settings(size, position, on_top);
             let (id, open_task) = window::open(settings);
             self.statistics_windows.insert(call_id, id);
             tasks.push(open_task.discard());

@@ -351,8 +351,10 @@ pub struct AppPreferences {
     pub recording_beep: bool,
     #[serde(default)]
     pub history_retention: HistoryRetention,
+    /// Hidden setting: provisioning sets it in `config.toml` so that the user cannot change how
+    /// long calls are kept.
     #[serde(default)]
-    pub show_retention_settings: bool,
+    pub lock_retention_settings: bool,
     /// Hidden setting: edit `config.toml` (`sip_request_timeout_secs`) and restart. No UI control.
     #[serde(default = "default_sip_request_timeout_secs")]
     pub sip_request_timeout_secs: u32,
@@ -418,6 +420,7 @@ impl std::fmt::Debug for ExportedPassword {
 pub struct BackupSelection {
     pub settings: bool,
     pub sip_lines: bool,
+    /// For the export only: an import takes the passwords its file holds.
     pub passwords: bool,
     pub contacts: bool,
 }
@@ -441,11 +444,13 @@ pub struct ImportRisks {
     pub auto_answer: bool,
     /// It changes the pinned certificates of the servers.
     pub certificates: bool,
+    /// It keeps calls for this shorter time: older ones are deleted.
+    pub shorter_retention: Option<HistoryRetention>,
 }
 
 impl ImportRisks {
     pub fn any(self) -> bool {
-        self.auto_answer || self.certificates
+        self.auto_answer || self.certificates || self.shorter_retention.is_some()
     }
 }
 

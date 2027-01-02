@@ -39,13 +39,6 @@ pub(super) fn auth<'a>(
     s: &'static Strings,
 ) -> Vec<Element<'a, ScreenAction>> {
     let draft = &modal.draft;
-    let mut name = name_rows(draft, p, s);
-    name.push(rows::field(
-        p,
-        s.field_display_name,
-        &draft.display_name,
-        ScreenAction::UpdateDraftDisplayName,
-    ));
     let backup_port = if modal.has_backup_server() {
         rows::number_field(
             p,
@@ -98,7 +91,7 @@ pub(super) fn auth<'a>(
         password(draft, p, s),
     ];
     vec![
-        rows::group(p, s.section_line, name),
+        rows::group(p, s.section_line, name_rows(draft, p, s)),
         rows::group(p, s.section_server, server),
         rows::group(p, s.section_login, login),
     ]
@@ -111,6 +104,13 @@ fn name_rows<'a>(draft: &'a SipLine, p: Palette, s: &'static Strings) -> Rows<'a
             s.field_line_name,
             &draft.label,
             ScreenAction::UpdateDraftLabel,
+        ),
+        rows::hinted_field(
+            p,
+            s.field_display_name,
+            &draft.display_name,
+            &draft.label,
+            ScreenAction::UpdateDraftDisplayName,
         ),
         rows::field(
             p,

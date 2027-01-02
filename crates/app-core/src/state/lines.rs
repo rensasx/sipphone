@@ -59,6 +59,7 @@ impl AppState {
         if draft.label.trim().is_empty() {
             draft.label = format!("Line {}", self.lines.len() + 1);
         }
+        name_if_unnamed(&mut draft);
         if draft.extension.trim().is_empty() {
             draft.extension = draft.username.clone();
         } else if draft.username.trim().is_empty() {
@@ -92,6 +93,11 @@ impl AppState {
             self.active_line = next;
         }
     }
+}
+
+/// A line is never without a display name: its own name stands in.
+pub(super) fn name_if_unnamed(line: &mut SipLine) {
+    fill_if_empty(&mut line.display_name, &line.label);
 }
 
 fn fill_if_empty(target: &mut String, fallback: &str) {

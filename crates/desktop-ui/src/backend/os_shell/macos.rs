@@ -37,6 +37,7 @@ pub fn set_dock_icon() {
 
 static DOCK_REOPEN_REQUESTED: AtomicBool = AtomicBool::new(false);
 static QUIT_REQUESTED: AtomicBool = AtomicBool::new(false);
+static QUITTING: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "C-unwind" fn handle_reopen(
     _this: *mut AnyObject,
@@ -50,8 +51,8 @@ unsafe extern "C-unwind" fn handle_reopen(
 }
 
 /// Cmd+Q, "Quit" of the menu bar and of the Dock would end the process at once and leave the
-/// calls up on the server. The first request only asks the app, which quits by itself when it has
-/// said goodbye; a second one is obeyed, in case it never does.
+/// calls up on the server. The app is only told, asks the user and quits by itself when it has said
+/// goodbye; a request while it is doing that is obeyed, in case it never does.
 unsafe extern "C-unwind" fn handle_terminate(
     _this: *mut AnyObject,
     _cmd: Sel,
@@ -59,8 +60,7 @@ unsafe extern "C-unwind" fn handle_terminate(
 ) -> usize {
     const TERMINATE_CANCEL: usize = 0;
     const TERMINATE_NOW: usize = 1;
-    static ASKED: AtomicBool = AtomicBool::new(false);
-    if ASKED.swap(true, Ordering::AcqRel) {
+    if QUITTING.load(Ordering::Acquire) {
         return TERMINATE_NOW;
     }
     QUIT_REQUESTED.store(true, Ordering::Release);
@@ -120,6 +120,11 @@ unsafe fn add_method(cls: *mut AnyClass, name: Sel, imp: Imp, types: &CStr) {
     if !added {
         tracing::warn!(?name, "could not add a handler to the NSApp delegate");
     }
+}
+
+/// The app is on its way out.
+pub fn set_quitting() {
+    QUITTING.store(true, Ordering::Release);
 }
 
 /// Consumes a request of the OS to quit.

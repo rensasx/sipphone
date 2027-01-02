@@ -11,8 +11,14 @@ use crate::ui::widgets;
 use crate::ui::widgets::WINDOW_HEIGHT;
 use app_core::CallState;
 
-pub(super) fn native_window_settings(size: Size, position: window::Position) -> window::Settings {
+/// A window of the app. `on_top` is the "Always on Top" setting: every window follows it.
+pub(super) fn native_window_settings(
+    size: Size,
+    position: window::Position,
+    on_top: bool,
+) -> window::Settings {
     window::Settings {
+        level: level_of(on_top),
         size,
         position,
         resizable: false,
@@ -30,6 +36,14 @@ pub(super) fn native_window_settings(size: Size, position: window::Position) -> 
             fullsize_content_view: true,
         },
         ..Default::default()
+    }
+}
+
+pub(super) fn level_of(on_top: bool) -> window::Level {
+    if on_top {
+        window::Level::AlwaysOnTop
+    } else {
+        window::Level::Normal
     }
 }
 

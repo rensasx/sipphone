@@ -65,6 +65,22 @@ fn failed(failure: Failure, err: &AppError) -> Vec<AppAction> {
 }
 
 /// Hands over what was loaded, then what the user has to know about it.
+/// Whether the file was loaded, is missing, or cannot be read.
+fn what_was_read<T>(
+    file: StoredFile,
+    read: AppResult<Option<T>>,
+    loaded: fn(T) -> Vec<AppAction>,
+) -> Vec<AppAction> {
+    match read {
+        Ok(Some(data)) => loaded(data),
+        Ok(None) => vec![AppAction::FileMissing(file)],
+        Err(err) => {
+            tracing::error!(file = file.file_name(), %err, "failed to load file");
+            vec![AppAction::FileUnreadable(file)]
+        }
+    }
+}
+
 fn with_notice<T>(loaded: Loaded<T>, action: fn(T) -> AppAction) -> Vec<AppAction> {
     let notice = loaded.notice.map(AppAction::SettingsNotice);
     [action(loaded.data)].into_iter().chain(notice).collect()
@@ -120,12 +136,7 @@ impl Jobs {
         let storage = Arc::clone(&self.storage);
         Box::pin(async move {
             match spawn_blocking(move || load(&storage)).await {
-                Ok(Ok(Some(data))) => loaded(data),
-                Ok(Ok(None)) => vec![AppAction::FileMissing(file)],
-                Ok(Err(err)) => {
-                    tracing::error!(file = file.file_name(), %err, "failed to load file");
-                    vec![AppAction::FileUnreadable(file)]
-                }
+                Ok(read) => what_was_read(file, read, loaded),
                 Err(err) => {
                     tracing::error!(file = file.file_name(), %err, "file load job failed");
                     vec![AppAction::FileUnreadable(file)]
@@ -298,8 +309,10 @@ impl Jobs {
         )
     }
 
-    pub(super) fn load_saved_config(&self) -> Job {
-        self.load_file(StoredFile::Config, Storage::load_config, |config| {
+    /// `config.toml`, read here and now: only for the start, before there is anything to block.
+    pub(super) fn read_saved_config(&self) -> Vec<AppAction> {
+        let read = self.storage.load_config();
+        what_was_read(StoredFile::Config, read, |config| {
             with_notice(config, |config| AppAction::ConfigLoaded(Box::new(config)))
         })
     }

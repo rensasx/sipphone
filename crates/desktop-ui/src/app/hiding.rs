@@ -1,9 +1,13 @@
-//! Putting the app windows away (to the tray or minimized) and bringing them back.
+//! The app windows go together: away to the tray or minimized, back again, and in front of the
+//! windows of other programs. The popups of a call are not among them.
+//!
+//! Linux under Wayland lets no program raise its windows or see that one was minimized: there they
+//! only go away and come back together.
 
 use iced::{Size, Task, window};
 
 use super::windows::native_window_settings;
-use super::{MINIMIZED_CHECK_DELAY, PHONE_WIDTH, Shell, ShellMessage};
+use super::{AWAY_CHECK_DELAY, MINIMIZED_CHECK_DELAY, PHONE_WIDTH, Shell, ShellMessage};
 use crate::backend::take_dock_reopen_requested;
 use crate::ui::widgets::WINDOW_HEIGHT;
 
@@ -18,6 +22,48 @@ pub(super) enum AppWindows {
 }
 
 impl Shell {
+    /// Every open window of the app, the main one last.
+    pub(super) fn app_windows(&self) -> impl Iterator<Item = window::Id> + '_ {
+        let statistics = self.statistics_windows.values().copied();
+        let others = self.blf_id.into_iter().chain(self.settings_id);
+        others.chain(statistics).chain([self.main_id])
+    }
+
+    fn is_app_window(&self, id: window::Id) -> bool {
+        self.app_windows().any(|window| window == id)
+    }
+
+    /// Looks, once the focus has had time to move, whether it left the app.
+    pub(super) fn check_away_soon_task(&self) -> Task<ShellMessage> {
+        // The timer is made inside the future: only there a Tokio runtime surely runs.
+        let wait = async { tokio::time::sleep(AWAY_CHECK_DELAY).await };
+        Task::perform(wait, |()| ShellMessage::CheckAway)
+    }
+
+    pub(super) fn check_away(&mut self) {
+        self.away |= self.focused_window.is_none();
+    }
+
+    /// The user came to `front` from another program: the other windows come along, `front` stays
+    /// on top. Moves of the focus between the windows of the app change nothing.
+    pub(super) fn raise_windows_task(&mut self, front: window::Id) -> Task<ShellMessage> {
+        if !self.is_app_window(front) || !std::mem::take(&mut self.away) {
+            return Task::none();
+        }
+        let others: Vec<_> = self.app_windows().filter(|id| *id != front).collect();
+        if others.is_empty() {
+            return Task::none();
+        }
+        others
+            .into_iter()
+            .chain([front])
+            .fold(Task::none(), |raised, id| {
+                raised
+                    .chain(window::minimize(id, false))
+                    .chain(window::gain_focus(id))
+            })
+    }
+
     /// A window may disappear only while something visible can bring it back.
     fn can_hide(&self) -> bool {
         self.window_traits.has_dock || self.tray_visible
@@ -39,7 +85,16 @@ impl Shell {
     fn windows_went_away(&mut self, windows: AppWindows) -> Task<ShellMessage> {
         self.windows = windows;
         self.focused_window = None;
-        Task::batch([self.sync_floating_windows(), self.sync_settings()])
+        self.sync_windows()
+    }
+
+    /// Makes the windows that depend on the others follow them.
+    fn sync_windows(&mut self) -> Task<ShellMessage> {
+        Task::batch([
+            self.sync_floating_windows(),
+            self.sync_settings(),
+            self.sync_statistics(),
+        ])
     }
 
     fn hide_all_windows_task(&mut self) -> Task<ShellMessage> {
@@ -69,7 +124,7 @@ impl Shell {
     pub(super) fn may_be_minimized(&self) -> bool {
         !cfg!(any(target_os = "android", target_os = "ios"))
             && self.windows != AppWindows::Hidden
-            && (self.blf_id.is_some() || self.focused_window != Some(self.main_id))
+            && (self.app_windows().count() > 1 || self.focused_window != Some(self.main_id))
     }
 
     /// A window that is minimized loses the focus first.
@@ -77,14 +132,13 @@ impl Shell {
         if !self.may_be_minimized() {
             return Task::none();
         }
-        Task::perform(tokio::time::sleep(MINIMIZED_CHECK_DELAY), |()| {
-            ShellMessage::CheckMinimized
-        })
+        let wait = async { tokio::time::sleep(MINIMIZED_CHECK_DELAY).await };
+        Task::perform(wait, |()| ShellMessage::CheckMinimized)
     }
 
     pub(super) fn check_minimized_task(&self) -> Task<ShellMessage> {
         let ask = |id| window::is_minimized(id).map(move |m| ShellMessage::WindowMinimized(id, m));
-        Task::batch(self.blf_id.into_iter().chain([self.main_id]).map(ask))
+        Task::batch(self.app_windows().map(ask))
     }
 
     /// The OS reported whether a window is minimized (`None`: this OS cannot tell).
@@ -95,13 +149,11 @@ impl Shell {
     ) -> Task<ShellMessage> {
         let is_main = id == self.main_id;
         match (minimized, self.windows) {
-            (Some(true), AppWindows::Shown | AppWindows::Minimized)
-                if self.can_hide() && (is_main || Some(id) == self.blf_id) =>
-            {
-                self.hide_all_windows_task()
+            (Some(true), AppWindows::Shown) if self.is_app_window(id) => {
+                self.put_windows_away_task()
             }
-            (Some(true), AppWindows::Shown) if is_main => {
-                self.windows_went_away(AppWindows::Minimized)
+            (Some(true), AppWindows::Minimized) if self.can_hide() && self.is_app_window(id) => {
+                self.hide_all_windows_task()
             }
             (Some(false), AppWindows::Minimized) if is_main => self.window_is_back(),
             _ => Task::none(),
@@ -113,7 +165,7 @@ impl Shell {
         if self.windows == AppWindows::Minimized {
             self.windows = AppWindows::Shown;
         }
-        Task::batch([self.sync_floating_windows(), self.sync_settings()])
+        self.sync_windows()
     }
 
     /// Restores the main window and any open console window from wherever they were put.
@@ -130,8 +182,7 @@ impl Shell {
             tasks.push(window::minimize(id, false));
             tasks.push(window::gain_focus(id));
         }
-        tasks.push(self.sync_settings());
-        tasks.push(self.sync_floating_windows());
+        tasks.push(self.sync_windows());
         Task::batch(tasks)
     }
 
@@ -141,13 +192,11 @@ impl Shell {
         let leftover_console = self.blf_id.take();
         self.reopen_console |= leftover_console.is_some();
 
-        let mut settings = native_window_settings(
+        let settings = native_window_settings(
             Size::new(PHONE_WIDTH, WINDOW_HEIGHT),
             window::Position::Centered,
+            self.core.state().always_on_top,
         );
-        if self.core.state().always_on_top {
-            settings.level = window::Level::AlwaysOnTop;
-        }
         let (main_id, open_task) = window::open(settings);
         self.main_id = main_id;
         self.main_width = PHONE_WIDTH;

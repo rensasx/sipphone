@@ -204,7 +204,7 @@
     jobs 1 [config.toml]
 45 SetHistoryRetention
   NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
-    jobs 1 [config.toml]
+    jobs 2 [config.toml] HistoryLoaded
 46 DismissNotice
   NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
     nothing
@@ -617,14 +617,14 @@
 119 BundleImported
   NoEngine:
     notice Some(BackupImported)
-    jobs 3 [config.toml lines.toml contacts.json] ContactsSaved
+    jobs 4 [config.toml lines.toml contacts.json] HistoryLoaded ContactsSaved
   Idle Dialing Ringing Active Waiting Held Conference Adding:
     notice Some(BackupImported)
     engine Register { line: Line 2 }
     engine Register { line: Line 4 }
     engine Unregister { line_id: #1 }
     engine SetAutoAnswer { audio: None }
-    jobs 3 [config.toml lines.toml contacts.json] ContactsSaved
+    jobs 4 [config.toml lines.toml contacts.json] HistoryLoaded ContactsSaved
 120 SipEvent
   NoEngine Idle Dialing Ringing Active Waiting Held Conference Adding:
     nothing

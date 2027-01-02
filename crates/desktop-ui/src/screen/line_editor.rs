@@ -60,7 +60,11 @@ impl ScreenState {
         Some(modal)
     }
 
-    fn open_line_editor(&mut self, editing_index: Option<usize>, draft: SipLine) {
+    fn open_line_editor(&mut self, editing_index: Option<usize>, mut draft: SipLine) {
+        // A line without a name of its own is shown under the name of the line.
+        if draft.display_name.is_empty() {
+            draft.display_name.clone_from(&draft.label);
+        }
         self.close_dropdowns();
         let opened_settings = !self.settings_open;
         self.settings_open = true;
@@ -85,7 +89,7 @@ impl ScreenState {
         match action {
             ScreenAction::ToggleLineEditorAdvanced => m.advanced = !m.advanced,
             ScreenAction::SelectLineEditorTab(tab) => m.tab = tab,
-            ScreenAction::UpdateDraftLabel(val) => m.draft.label = val,
+            ScreenAction::UpdateDraftLabel(val) => m.rename(val),
             ScreenAction::UpdateDraftDisplayName(val) => m.draft.display_name = val,
             ScreenAction::UpdateDraftExtension(val) => m.draft.extension = val,
             ScreenAction::UpdateDraftSipServer(val) => m.draft.sip_server = val,
@@ -152,6 +156,15 @@ impl ScreenState {
 }
 
 impl LineEditorModal {
+    /// The display name follows the name of the line until one of its own is typed.
+    fn rename(&mut self, label: String) {
+        let draft = &mut self.draft;
+        if draft.display_name.is_empty() || draft.display_name == draft.label {
+            draft.display_name.clone_from(&label);
+        }
+        draft.label = label;
+    }
+
     /// An own port stays; the usual one of the old transport makes room for that of the new one.
     fn change_transport(&mut self, transport: Transport) {
         if let Ok(port) = self.port.value() {

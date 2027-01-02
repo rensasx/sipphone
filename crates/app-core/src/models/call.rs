@@ -255,6 +255,12 @@ impl HistoryRetention {
             Self::Forever => None,
         }
     }
+
+    /// Whether choosing this period in place of `other` removes calls that are kept now.
+    pub fn removes_more_than(self, other: Self) -> bool {
+        self.days()
+            .is_some_and(|days| other.days().is_none_or(|kept| days < kept))
+    }
 }
 
 /// Live summary of `calls.db` record count and file size.

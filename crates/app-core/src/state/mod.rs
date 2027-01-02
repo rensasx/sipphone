@@ -119,7 +119,7 @@ pub struct AppState {
     /// Whether call audio is routed to the loudspeaker, and whether switching is possible.
     pub speakerphone: SpeakerphoneState,
     pub history_retention: HistoryRetention,
-    pub show_retention_settings: bool,
+    pub lock_retention_settings: bool,
     pub sip_request_timeout_secs: u32,
     pub max_calls: u32,
     /// How many calls one conference may join (`config.toml` only).
@@ -228,7 +228,7 @@ impl AppState {
                 auto_answer: false,
             },
             history_retention: HistoryRetention::default(),
-            show_retention_settings: false,
+            lock_retention_settings: false,
             sip_request_timeout_secs: DEFAULT_SIP_REQUEST_TIMEOUT_SECS,
             max_calls: DEFAULT_MAX_CALLS,
             max_conference_calls: sip_core::DEFAULT_MAX_CONFERENCE_CALLS,

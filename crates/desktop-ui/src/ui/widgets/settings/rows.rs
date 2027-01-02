@@ -391,7 +391,18 @@ pub(super) fn field<'a>(
     typed: &'a str,
     on_change: fn(String) -> ScreenAction,
 ) -> Element<'a, ScreenAction> {
-    let input = input(p, "", typed).on_input(on_change);
+    hinted_field(p, name, typed, "", on_change)
+}
+
+/// A `field` that shows, while it is empty, what applies then.
+pub(super) fn hinted_field<'a>(
+    p: Palette,
+    name: &'a str,
+    typed: &'a str,
+    hint: &'a str,
+    on_change: fn(String) -> ScreenAction,
+) -> Element<'a, ScreenAction> {
+    let input = input(p, hint, typed).on_input(on_change);
     wide_row(Label::new(p, name), keys::field(input, true))
 }
 

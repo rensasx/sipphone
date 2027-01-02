@@ -71,9 +71,8 @@ impl Bench {
         fs::remove_dir_all(&self.dir).ok();
         fs::create_dir_all(&self.dir).expect("temp dir");
         let (mut core, _) = AppCore::new(Some(self.dir.clone()));
-        // Files that are not there may be written.
+        // Files that are not there may be written; `new` has read the settings.
         for load in [
-            core.jobs.load_saved_config(),
             core.jobs.load_saved_lines(),
             core.jobs.of(crate::effect::JobKind::LoadContacts),
         ] {

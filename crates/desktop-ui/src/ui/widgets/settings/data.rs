@@ -4,11 +4,12 @@ use iced::widget::{row, text_input};
 use iced::{Alignment, Element};
 
 use super::rows::{self, Choice, Label};
-use crate::screen::{ScreenAction, ViewState};
+use crate::screen::{HistoryDelete, ScreenAction, ViewState};
 use crate::ui::i18n::Strings;
 use crate::ui::keys;
 use crate::ui::theme::{self, Palette};
-use app_core::{AppAction, HistoryRetention};
+use crate::ui::widgets::confirm;
+use app_core::HistoryRetention;
 
 const DAYS_WIDTH: f32 = 74.0;
 
@@ -20,7 +21,7 @@ pub(super) fn data_section<'a>(
     vec![backup(state, p, s), history(state, p, s)]
 }
 
-/// One choice of parts, for the export and for the import.
+/// One choice of parts, for the export and for the import; passwords are a choice of the export.
 fn backup<'a>(state: ViewState<'a>, p: Palette, s: &'static Strings) -> Element<'a, ScreenAction> {
     let chosen = &state.screen.backup_sel;
     let part =
@@ -39,13 +40,17 @@ fn backup<'a>(state: ViewState<'a>, p: Palette, s: &'static Strings) -> Element<
                 chosen.sip_lines,
                 Some(ScreenAction::ToggleBackupLines),
             ),
-            part(
-                s.backup_scope_passwords,
-                chosen.sip_lines && chosen.passwords,
-                // Passwords go with their lines only.
-                chosen
-                    .sip_lines
-                    .then_some(ScreenAction::ToggleBackupPasswords),
+            theme::with_tooltip(
+                p,
+                part(
+                    s.backup_scope_passwords,
+                    chosen.sip_lines && chosen.passwords,
+                    // Passwords go with their lines only.
+                    chosen
+                        .sip_lines
+                        .then_some(ScreenAction::ToggleBackupPasswords),
+                ),
+                s.backup_passwords_tip,
             ),
             part(
                 s.backup_scope_contacts,
@@ -70,35 +75,58 @@ fn import<'a>(state: ViewState<'a>, p: Palette, s: &'static Strings) -> Element<
         );
     };
     let risks = state.app.import_risks(&pending.bundle, pending.selection);
+    // Both periods are named, so that the reason for the deletion is seen.
+    let older = risks.shorter_retention.map(|new| {
+        let days = new.days().unwrap_or_default().to_string();
+        (s.delete.by_import)
+            .replace("{new}", period_name(new, s))
+            .replace("{now}", period_name(state.app.history_retention, s))
+            .replace("{days}", &days)
+    });
     let changes = [
         risks.auto_answer.then_some(s.import_auto_answer),
         risks.certificates.then_some(s.import_certificates),
+        older.as_deref(),
     ];
     let changes: Vec<&str> = changes.into_iter().flatten().collect();
     rows::row_of(
         Label::new(p, s.import_question).colored_note(changes.join(" "), p.warning_text),
-        row![
-            rows::danger_tile(p, s.btn_import, Some(ScreenAction::ConfirmImport)),
-            rows::tile(p, s.btn_cancel, ScreenAction::CancelImport),
-        ]
-        .spacing(8)
-        .align_y(Alignment::Center),
+        confirm::answers(
+            p,
+            s,
+            ScreenAction::ConfirmImport,
+            ScreenAction::CancelImport,
+        ),
     )
+}
+
+/// The question about a deletion, in the place of the row that asked for it.
+fn question<'a>(
+    p: Palette,
+    s: &'static Strings,
+    delete: HistoryDelete,
+) -> Element<'a, ScreenAction> {
+    let label = Label::new(p, confirm::history_question(delete, s))
+        .colored_note(s.delete.is_final, p.warning_text);
+    let yes = ScreenAction::ConfirmHistoryDelete;
+    let answers = confirm::answers(p, s, yes, ScreenAction::CancelHistoryDelete);
+    rows::row_of(label, answers)
+}
+
+fn period_name(period: HistoryRetention, s: &'static Strings) -> &'static str {
+    match period {
+        HistoryRetention::Days7 => s.retention_7d,
+        HistoryRetention::Days30 => s.retention_30d,
+        HistoryRetention::Days90 => s.retention_90d,
+        HistoryRetention::Days365 => s.retention_365d,
+        HistoryRetention::Forever => s.retention_forever,
+    }
 }
 
 /// Disabled while provisioning manages it.
 fn history<'a>(state: ViewState<'a>, p: Palette, s: &'static Strings) -> Element<'a, ScreenAction> {
-    let enabled = state.app.show_retention_settings;
-    let periods = HistoryRetention::ALL.map(|period| {
-        let name = match period {
-            HistoryRetention::Days7 => s.retention_7d,
-            HistoryRetention::Days30 => s.retention_30d,
-            HistoryRetention::Days90 => s.retention_90d,
-            HistoryRetention::Days365 => s.retention_365d,
-            HistoryRetention::Forever => s.retention_forever,
-        };
-        Choice::new(period, name)
-    });
+    let enabled = !state.app.lock_retention_settings;
+    let periods = HistoryRetention::ALL.map(|period| Choice::new(period, period_name(period, s)));
     let stored = format!(
         "{} {} · {:.1} KB",
         state.app.calls_db_stats.total_calls,
@@ -113,27 +141,33 @@ fn history<'a>(state: ViewState<'a>, p: Palette, s: &'static Strings) -> Element
             label.color(p.text_muted)
         }
     };
-    rows::group(
-        p,
-        s.section_history,
-        vec![
-            rows::row_of(
-                name(s.data_retention_title),
-                rows::segments(p, state.app.history_retention, periods, |period| {
-                    enabled.then_some(ScreenAction::App(AppAction::SetHistoryRetention(period)))
-                }),
+    let mut list = vec![
+        rows::row_of(
+            name(s.data_retention_title),
+            rows::segments(p, state.app.history_retention, periods, |period| {
+                let keep = HistoryDelete::Keep(period);
+                enabled.then_some(ScreenAction::AskHistoryDelete(keep))
+            }),
+        ),
+        rows::row_of(name(s.data_older_than_days), prune(state, enabled, p, s)),
+        rows::row_of(
+            name(s.data_clear_all).note(p, stored),
+            rows::danger_tile(
+                p,
+                s.btn_clear_all_calls,
+                enabled.then_some(ScreenAction::AskHistoryDelete(HistoryDelete::All)),
             ),
-            rows::row_of(name(s.data_older_than_days), prune(state, enabled, p, s)),
-            rows::row_of(
-                name(s.data_clear_all).note(p, stored),
-                rows::danger_tile(
-                    p,
-                    s.btn_clear_all_calls,
-                    enabled.then_some(ScreenAction::App(AppAction::ClearHistory)),
-                ),
-            ),
-        ],
-    )
+        ),
+    ];
+    if let Some(delete) = state.screen.pending_delete {
+        let asked_by = match delete {
+            HistoryDelete::Keep(_) => 0,
+            HistoryDelete::OlderThan(_) => 1,
+            HistoryDelete::All => 2,
+        };
+        list[asked_by] = question(p, s, delete);
+    }
+    rows::group(p, s.section_history, list)
 }
 
 fn prune<'a>(

@@ -80,7 +80,13 @@ impl AppState {
             AppAction::BundleImported { bundle, selection } => {
                 let before = self.lines.clone();
                 let previous = before.iter().map(|line| line.id).collect();
+                let kept = self.history_retention;
                 self.apply_export_bundle(*bundle, selection);
+                if self.history_retention != kept
+                    && let Some(days) = self.history_retention.days()
+                {
+                    out.push(Effect::Run(JobKind::PruneCalls(days)));
+                }
                 self.keep_told_of(&before, out);
                 self.settings_notice = Some(Notice::BackupImported);
                 out.push(Effect::RegisterAll { previous });

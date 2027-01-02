@@ -1,5 +1,6 @@
 //! Preferences, TOML persistence, and selective export/import mapping for `AppState`.
 
+use super::lines::name_if_unnamed;
 use super::{
     AppPreferences, AppState, BackupSelection, ExportBundle, ExportedPassword, ImportRisks,
     PersistedConfig, PersistedLines, SipLine, now_epoch_secs,
@@ -51,7 +52,7 @@ impl AppState {
             recording_dir: self.recording_dir.clone(),
             recording_beep: self.recording_beep,
             history_retention: self.history_retention,
-            show_retention_settings: self.show_retention_settings,
+            lock_retention_settings: self.lock_retention_settings,
             sip_request_timeout_secs: self.sip_request_timeout_secs,
             max_calls: self.max_calls,
             max_conference_calls: self.max_conference_calls,
@@ -106,7 +107,7 @@ impl AppState {
         self.recording_dir = prefs.recording_dir;
         self.recording_beep = prefs.recording_beep;
         self.history_retention = prefs.history_retention;
-        self.show_retention_settings = prefs.show_retention_settings;
+        self.lock_retention_settings = prefs.lock_retention_settings;
         self.sip_request_timeout_secs = prefs.sip_request_timeout_secs;
         self.max_calls = prefs.max_calls;
         self.max_conference_calls = prefs.max_conference_calls;
@@ -154,6 +155,8 @@ impl AppState {
         settings.map_or_else(ImportRisks::default, |new| ImportRisks {
             auto_answer: new.auto_answer && !self.audio_codecs.auto_answer,
             certificates: new.tls_spki_pins != self.tls_spki_pins,
+            shorter_retention: Some(new.history_retention)
+                .filter(|kept| kept.removes_more_than(self.history_retention)),
         })
     }
 
@@ -175,21 +178,21 @@ impl AppState {
         if selection.sip_lines
             && let Some(mut lines) = bundle.lines
         {
-            if selection.passwords {
-                for p in &bundle.passwords {
-                    if let Some(line) = lines.iter_mut().find(|l| l.id == p.line_id) {
-                        line.password = p.password.clone();
-                    }
+            // The choice of passwords is for the export: what a file holds is always taken.
+            for p in &bundle.passwords {
+                if let Some(line) = lines.iter_mut().find(|l| l.id == p.line_id) {
+                    line.password = p.password.clone();
                 }
-                for p in &bundle.turn_passwords {
-                    if let Some(line) = lines.iter_mut().find(|l| l.id == p.line_id) {
-                        line.turn.password = p.password.clone();
-                    }
+            }
+            for p in &bundle.turn_passwords {
+                if let Some(line) = lines.iter_mut().find(|l| l.id == p.line_id) {
+                    line.turn.password = p.password.clone();
                 }
             }
             for line in &mut lines {
                 self.keep_passwords(line);
                 line.reset_registration();
+                name_if_unnamed(line);
             }
             self.lines = lines;
             self.active_line = if self.lines.is_empty() {
@@ -255,6 +258,7 @@ impl AppState {
     pub fn apply_persisted_lines(&mut self, data: PersistedLines) {
         self.lines = data.lines;
         self.lines.iter_mut().for_each(SipLine::reset_registration);
+        self.lines.iter_mut().for_each(name_if_unnamed);
         self.active_line = if self.lines.is_empty() {
             0
         } else {

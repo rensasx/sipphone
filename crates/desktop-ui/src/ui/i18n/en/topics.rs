@@ -1,8 +1,18 @@
 //! English texts of the topics that have a struct of their own.
 
 use crate::ui::i18n::{
-    DndStrings, LoudspeakerStrings, NoticeStrings, SignalingStrings, StatisticsStrings,
-    StatusStrings, TurnStrings,
+    DeleteStrings, DndStrings, LoudspeakerStrings, NoticeStrings, SignalingStrings,
+    StatisticsStrings, StatusStrings, TurnStrings,
+};
+
+pub(super) const DELETE: DeleteStrings = DeleteStrings {
+    yes: "Yes",
+    no: "No",
+    all: "Delete all calls from the history?",
+    older: "Delete calls older than {days} days from the history?",
+    keep_shorter: "Delete calls older than {days} days, now and from now on?",
+    is_final: "This cannot be undone. Recording files stay in their folder.",
+    by_import: "The file sets “Keep Calls” to {new}, now it is {now}. So calls older than {days} days will be deleted for ever.",
 };
 
 pub(super) const DND: DndStrings = DndStrings {

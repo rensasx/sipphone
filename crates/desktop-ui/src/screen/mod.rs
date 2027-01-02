@@ -27,8 +27,8 @@ mod tests;
 pub use action::{ScreenAction, SecretText};
 pub use follow::CallOnScreen;
 pub use models::{
-    ConsoleTab, Copied, InCallPanel, LineEditorModal, LineEditorTab, NavTab, NumberText,
-    PendingImport, SETTINGS_WINDOW, SettingsTab,
+    ConsoleTab, Copied, HistoryDelete, InCallPanel, LineEditorModal, LineEditorTab, NavTab,
+    NumberText, PendingImport, SETTINGS_WINDOW, SettingsTab,
 };
 pub use status::StatusForm;
 pub use support_info::support_info;
@@ -73,6 +73,10 @@ pub struct ScreenState {
     /// A file that waits for the user to agree to what it changes.
     pub pending_import: Option<Box<PendingImport>>,
     pub prune_days_input: String,
+    /// A deletion that the user is being asked about.
+    pub pending_delete: Option<HistoryDelete>,
+    /// Cmd+Q was pressed and not yet held long enough.
+    pub asking_quit: bool,
     pub line_modal: Option<LineEditorModal>,
     /// The last thing we put on the clipboard, when it was about a call.
     pub copied: Option<Copied>,
@@ -110,6 +114,8 @@ impl ScreenState {
             backup_sel: BackupSelection::default(),
             pending_import: None,
             prune_days_input: String::from("30"),
+            pending_delete: None,
+            asking_quit: false,
             line_modal: None,
             copied: None,
         }

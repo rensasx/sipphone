@@ -273,7 +273,7 @@ sipPhone stores user data in the standard OS configuration directory (`directori
 
 | File | Purpose |
 |---|---|
-| `config.toml` | UI, audio, theme, window behavior, and retention settings, plus hidden keys without UI: `max_calls`, `max_conference_calls`, `server_check_secs` (default `25`, min `10`), `session_timer_secs` (default `300`, min `90`, `0` disables), `statistics_interval_secs` (e.g. `0.5`), `log_headset_signals` (default `true`), `backup_days` (default `30`, `0` disables `.old-*` retention) |
+| `config.toml` | UI, audio, theme, window behavior, and retention settings, plus hidden keys without UI: `max_calls`, `max_conference_calls`, `server_check_secs` (default `25`, min `10`), `session_timer_secs` (default `300`, min `90`, `0` disables), `statistics_interval_secs` (e.g. `0.5`), `log_headset_signals` (default `true`), `backup_days` (default `30`, `0` disables `.old-*` retention), `lock_retention_settings` (default `false`; `true` keeps the user from changing how long calls are kept) |
 | `lines.toml` | SIP line definitions (passwords are stored in the OS Keychain; plaintext `password` with `0600` permissions is written only if the Keychain refuses). Hidden per-line keys (both off by default): `check_srtp_tag` (off for compatibility with PBXs that always reply with tag 1) and `long_invite_over_tcp` (off because some PBXs fail to deliver hangup notifications when a UDP line upgrades a large INVITE to TCP) |
 | `config.toml.old-…`, `lines.toml.old-…` | Automatic version-upgrade backups retained for `backup_days` days (may contain `0600` plaintext passwords if the Keychain refused) |
 | `contacts.json` | Contacts, favorites, delete-protection locks, and BLF subscriptions (auto-reloads on external edit) |

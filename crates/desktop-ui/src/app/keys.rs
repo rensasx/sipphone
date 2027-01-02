@@ -23,6 +23,14 @@ impl Shell {
             return task;
         }
         let escape = key == Key::Named(Named::Escape);
+        // While it is asked whether to quit, keys are not meant for anything behind the question.
+        if self.screen.asking_quit {
+            return if escape {
+                self.dispatch_screen(ScreenAction::CancelQuit)
+            } else {
+                Task::none()
+            };
+        }
         // Keys typed into a statistics window are not meant for the phone.
         if let Some(call_id) = self.focused_statistics_call() {
             return if escape {

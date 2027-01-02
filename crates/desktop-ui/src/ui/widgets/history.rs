@@ -3,11 +3,12 @@
 use iced::widget::{Space, button, column, container, row, text};
 use iced::{Alignment, Element, Length};
 
-use crate::screen::{ScreenAction, ViewState};
+use crate::screen::{HistoryDelete, ScreenAction, ViewState};
 use crate::ui::i18n::{self, Strings};
 use crate::ui::icons::{self, IconKind};
 use crate::ui::theme::{self, Palette};
 use crate::ui::widgets::clock::local_time;
+use crate::ui::widgets::confirm;
 use app_core::{
     AppAction, CallDirection, CallLogEntry, Callback, FollowUp, HistoryFilter, format_duration,
 };
@@ -59,7 +60,7 @@ pub fn view<'a>(state: ViewState<'a>, p: Palette) -> Element<'a, ScreenAction> {
             Space::new().width(Length::Fill),
             button(text(s.menu_clear).size(11))
                 .padding([4, 9])
-                .on_press(ScreenAction::App(AppAction::ClearHistory))
+                .on_press(ScreenAction::AskHistoryDelete(HistoryDelete::All))
                 .style(theme::subtle_icon_button_style(p, p.danger)),
         ]
         .align_y(Alignment::Center),
@@ -68,32 +69,35 @@ pub fn view<'a>(state: ViewState<'a>, p: Palette) -> Element<'a, ScreenAction> {
     .spacing(10);
 
     let entries = state.filtered_history();
-    let list_el: Element<'a, ScreenAction> = if entries.is_empty() {
-        container(text(s.history_empty).size(13).color(p.text_muted))
-            .width(Length::Fill)
-            .padding([28, 12])
-            .align_x(Alignment::Center)
-            .into()
-    } else {
-        let mut col = column![].spacing(8);
-        for (entry, callback) in entries {
-            let mut row_el = iced::widget::mouse_area(history_row(
-                entry,
-                callback,
-                p,
-                s,
-                state.is_transferring(),
-                state.app.playing_recording_id == Some(entry.id),
-            ));
-            if state.is_transferring() {
-                row_el = row_el.on_double_click(ScreenAction::App(AppAction::ExecuteTransfer(
-                    entry.number.clone(),
-                )));
+    let list_el: Element<'a, ScreenAction> =
+        if state.screen.pending_delete == Some(HistoryDelete::All) {
+            clear_question(p, s)
+        } else if entries.is_empty() {
+            container(text(s.history_empty).size(13).color(p.text_muted))
+                .width(Length::Fill)
+                .padding([28, 12])
+                .align_x(Alignment::Center)
+                .into()
+        } else {
+            let mut col = column![].spacing(8);
+            for (entry, callback) in entries {
+                let mut row_el = iced::widget::mouse_area(history_row(
+                    entry,
+                    callback,
+                    p,
+                    s,
+                    state.is_transferring(),
+                    state.app.playing_recording_id == Some(entry.id),
+                ));
+                if state.is_transferring() {
+                    row_el = row_el.on_double_click(ScreenAction::App(AppAction::ExecuteTransfer(
+                        entry.number.clone(),
+                    )));
+                }
+                col = col.push(row_el);
             }
-            col = col.push(row_el);
-        }
-        theme::thin_scrollable(p, col, Length::Fill, 6.0)
-    };
+            theme::thin_scrollable(p, col, Length::Fill, 6.0)
+        };
 
     container(column![header, list_el].spacing(12))
         .width(Length::Fill)
@@ -101,6 +105,21 @@ pub fn view<'a>(state: ViewState<'a>, p: Palette) -> Element<'a, ScreenAction> {
         .padding(14)
         .style(move |_| theme::card_style(p))
         .into()
+}
+
+/// The question before the whole history goes, in the place of the list.
+fn clear_question<'a>(p: Palette, s: &'static Strings) -> Element<'a, ScreenAction> {
+    let yes = ScreenAction::ConfirmHistoryDelete;
+    column![
+        text(s.delete.all).size(13).color(p.text_primary),
+        text(s.delete.is_final).size(12).color(p.warning_text),
+        confirm::answers(p, s, yes, ScreenAction::CancelHistoryDelete),
+    ]
+    .spacing(10)
+    .width(Length::Fill)
+    .padding([28, 12])
+    .align_x(Alignment::Center)
+    .into()
 }
 
 fn filter_pill<'a>(
@@ -193,7 +212,6 @@ fn history_row<'a>(
     let actions = row![
         text(dir_glyph).size(15).color(dir_color),
         call_info(entry, callback, p, s),
-        Space::new().width(Length::Fill),
         call_actions(entry, p, s, transferring, is_playing),
     ]
     .spacing(8)
@@ -258,7 +276,8 @@ fn call_info<'a>(
     if let Some(note) = &entry.note {
         info_col = info_col.push(text(note).size(10).color(p.accent_text));
     }
-    info_col.into()
+    // It takes the room the buttons leave and wraps, so that they stand in one line in every row.
+    info_col.width(Length::Fill).into()
 }
 
 /// The line, the codec, the transport and the measured quality; what is not known is left out.

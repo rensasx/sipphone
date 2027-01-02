@@ -25,6 +25,7 @@ impl AppState {
     /// The preferences: whatever is changed here is written to `config.toml`.
     fn apply_saved(&mut self, action: AppAction, out: &mut Vec<Effect>) -> Option<AppAction> {
         let action = self.apply_appearance(action)?;
+        let action = self.apply_retention(action, out)?;
         let action = self.apply_call_preference(action)?;
         self.apply_audio_preference(action, out)
     }
@@ -126,9 +127,6 @@ impl AppState {
             }
             AppAction::ToggleRecordingBeep => {
                 self.recording_beep = !self.recording_beep;
-            }
-            AppAction::SetHistoryRetention(retention) => {
-                self.history_retention = retention;
             }
             other => return Some(other),
         }
@@ -255,6 +253,18 @@ impl AppState {
             AppAction::PruneCalls(0) => {}
             AppAction::PruneCalls(days) => out.push(Effect::Run(JobKind::PruneCalls(days))),
             other => return Some(other),
+        }
+        None
+    }
+
+    /// A new period holds at once: older calls go now, not only at the next start.
+    fn apply_retention(&mut self, action: AppAction, out: &mut Vec<Effect>) -> Option<AppAction> {
+        let AppAction::SetHistoryRetention(retention) = action else {
+            return Some(action);
+        };
+        self.history_retention = retention;
+        if let Some(days) = retention.days() {
+            out.push(Effect::Run(JobKind::PruneCalls(days)));
         }
         None
     }

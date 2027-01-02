@@ -95,7 +95,7 @@ pub fn popover<'a>(state: ViewState<'a>, p: Palette) -> Element<'a, ScreenAction
         ),
         item(p, s.nav_settings, ScreenAction::OpenSettings),
         separator(p),
-        item(p, s.menu_quit, ScreenAction::QuitApp),
+        item(p, s.menu_quit, ScreenAction::AskQuit),
     ]
     .spacing(3);
 

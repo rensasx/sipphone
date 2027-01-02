@@ -62,6 +62,39 @@ fn a_file_of_this_version_is_left_alone() {
 }
 
 #[test]
+fn unknown_keys_of_a_line_go_and_its_passwords_stay() {
+    let raw = two_lines()
+        .replacen("[[lines]]", "[[lines]]\nmoon_phase = 3", 1)
+        .replacen(
+            "[lines.turn]",
+            "[lines.turn]\nmoon_phase = 3\npassword = \"relay\"",
+            1,
+        );
+    let new = lines(&raw).expect("TOML").expect("changed");
+    assert!(new.reset.is_empty(), "nothing of the user is lost");
+    assert!(!new.text.contains("moon_phase"));
+    assert_eq!(new.text.matches("password = \"secret\"").count(), 2);
+    assert!(new.text.contains("password = \"relay\""));
+}
+
+#[test]
+fn a_retired_key_leaves_the_file() {
+    let full = toml::to_string_pretty(&AppState::new().to_persisted()).expect("config");
+    let old = full
+        .replace(
+            &format!("version = {}\n", crate::models::CONFIG_VERSION),
+            "version = 2\n",
+        )
+        .replace(
+            "lock_retention_settings = false",
+            "show_retention_settings = false",
+        );
+    let new = config(&old).expect("TOML").expect("changed");
+    assert!(new.reset.is_empty(), "nothing of the user is lost");
+    assert_eq!(read::<Table>(&new.text), read::<Table>(&full));
+}
+
+#[test]
 fn a_missing_setting_is_added_with_its_default() {
     let full = toml::to_string_pretty(&AppState::new().to_persisted()).expect("config");
     // `accent` had to be there before, `max_calls` did not.
@@ -87,7 +120,7 @@ fn an_unknown_value_is_ignored_and_the_others_stay() {
     let saved: PersistedConfig = read(&new.text);
     assert_eq!(saved.prefs.theme_mode, crate::ThemeMode::System);
     assert_eq!(saved.prefs.max_calls, 3);
-    assert!(new.text.contains("from_the_future"));
+    assert!(!new.text.contains("from_the_future"));
 }
 
 #[test]

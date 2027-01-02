@@ -7,13 +7,13 @@ mod macos;
 
 #[cfg(not(target_os = "macos"))]
 pub use fallback::{
-    elevate_floating_window, install_app_handlers, set_dock_icon, take_dock_reopen_requested,
-    take_quit_requested,
+    elevate_floating_window, install_app_handlers, set_dock_icon, set_quitting,
+    take_dock_reopen_requested, take_quit_requested,
 };
 #[cfg(target_os = "macos")]
 pub use macos::{
-    elevate_floating_window, install_app_handlers, set_dock_icon, take_dock_reopen_requested,
-    take_quit_requested,
+    elevate_floating_window, install_app_handlers, set_dock_icon, set_quitting,
+    take_dock_reopen_requested, take_quit_requested,
 };
 
 /// What the OS lets the app do with a window the user closes.

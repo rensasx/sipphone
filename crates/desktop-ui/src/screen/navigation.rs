@@ -15,6 +15,8 @@ impl ScreenState {
         match action {
             // The shell does these: windows, dialogs and quitting.
             ScreenAction::QuitApp | ScreenAction::BrowseRecordingDir => {}
+            ScreenAction::AskQuit => self.asking_quit = true,
+            ScreenAction::CancelQuit => self.asking_quit = false,
             // The shell shows the tab, in this window or beside it.
             ScreenAction::ToggleConsoleTab(_) => self.close_dropdowns(),
             ScreenAction::SystemThemeChanged(dark) => self.system_dark = dark,
@@ -116,6 +118,7 @@ impl ScreenState {
     fn close_settings(&mut self, ask: &mut Vec<AppAction>) {
         self.line_modal = None;
         self.pending_import = None;
+        self.pending_delete = None;
         self.status_form = None;
         self.settings_open = false;
         ask.push(AppAction::DismissNotice);

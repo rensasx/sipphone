@@ -36,10 +36,8 @@ impl Shell {
         let position = main
             .and_then(|main| self.place_beside(main, WINDOW_WIDTH))
             .map_or(window::Position::Centered, window::Position::Specific);
-        let mut settings = native_window_settings(Size::new(WINDOW_WIDTH, WINDOW_HEIGHT), position);
-        if self.core.state().always_on_top {
-            settings.level = window::Level::AlwaysOnTop;
-        }
+        let size = Size::new(WINDOW_WIDTH, WINDOW_HEIGHT);
+        let settings = native_window_settings(size, position, self.core.state().always_on_top);
         let (id, open_task) = window::open(settings);
         self.settings_id = Some(id);
         open_task.discard()

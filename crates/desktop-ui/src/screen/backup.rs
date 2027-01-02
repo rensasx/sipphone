@@ -39,9 +39,20 @@ impl ScreenState {
                 if let Ok(days) = self.prune_days_input.parse()
                     && days > 0
                 {
-                    ask.push(AppAction::PruneCalls(days));
+                    self.pending_delete = Some(HistoryDelete::OlderThan(days));
                 }
             }
+            ScreenAction::AskHistoryDelete(HistoryDelete::Keep(period))
+                if !period.removes_more_than(app.history_retention) =>
+            {
+                self.pending_delete = None;
+                ask.push(AppAction::SetHistoryRetention(period));
+            }
+            ScreenAction::AskHistoryDelete(delete) => self.pending_delete = Some(delete),
+            ScreenAction::ConfirmHistoryDelete => {
+                ask.extend(self.pending_delete.take().map(HistoryDelete::into_action));
+            }
+            ScreenAction::CancelHistoryDelete => self.pending_delete = None,
             other => return Some(other),
         }
         None

@@ -3,14 +3,34 @@
 use iced::{Task, clipboard, window};
 
 use super::tasks::{detect_system_theme_task, pick_recording_dir_task};
+use super::windows::level_of;
 use super::{Shell, ShellMessage};
 use crate::backend::{
     AppMenu, AppMenuLabels, Headset, export_bundle_with_dialog, import_bundle_with_dialog,
+    set_quitting,
 };
 use crate::screen::{ConsoleTab, NavTab, PendingImport, ScreenAction, support_info};
 use crate::ui::i18n;
 use crate::ui::widgets::statistics::report;
-use app_core::{AppAction, Failure, Notice, ThemeMode};
+use app_core::{AppAction, AppState, Failure, Language, Notice, ThemeMode};
+
+/// The settings that the windows and the menus are made by.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ShellSettings {
+    always_on_top: bool,
+    language: Language,
+    theme_mode: ThemeMode,
+}
+
+impl ShellSettings {
+    pub(super) fn of(state: &AppState) -> Self {
+        Self {
+            always_on_top: state.always_on_top,
+            language: state.language,
+            theme_mode: state.theme_mode,
+        }
+    }
+}
 
 impl Shell {
     /// The shell's own part of a change on screen: windows, the clipboard and dialogs.
@@ -32,6 +52,7 @@ impl Shell {
                 self.raise_settings_task()
             }
             ScreenAction::QuitApp => self.quit_task(),
+            ScreenAction::AskQuit => self.ask_quit_task(),
             ScreenAction::PasteToDialer => clipboard::read().map(|opt| {
                 ShellMessage::Screen(ScreenAction::ApplyPastedText(opt.unwrap_or_default()))
             }),
@@ -95,40 +116,25 @@ impl Shell {
         }
     }
 
-    /// The shell's own part of an action that `app-core` has already handled.
-    pub(super) fn follow_action(&mut self, action: &AppAction) -> Task<ShellMessage> {
-        match action {
-            AppAction::ToggleSeparateConsoleWindow => {
-                if self.core.state().separate_console_window {
-                    return Task::none();
-                }
-                self.blf_id.take().map_or_else(Task::none, window::close)
-            }
-            AppAction::ToggleAlwaysOnTop => {
-                let level = if self.core.state().always_on_top {
-                    window::Level::AlwaysOnTop
-                } else {
-                    window::Level::Normal
-                };
-                let ids = [Some(self.main_id), self.blf_id, self.settings_id];
-                Task::batch(
-                    ids.into_iter()
-                        .flatten()
-                        .chain(self.statistics_windows.values().copied())
-                        .map(|id| window::set_level(id, level)),
-                )
-            }
-            AppAction::ConfigLoaded(_) | AppAction::SetLanguage(_) => {
-                self.refresh_app_menu();
-                Task::none()
-            }
-            AppAction::SetTheme(ThemeMode::System) | AppAction::CycleThemeMode
-                if self.core.state().theme_mode == ThemeMode::System =>
-            {
-                detect_system_theme_task()
-            }
-            _ => Task::none(),
+    /// What the shell has to do when a setting is no longer what it was, whatever changed it: its
+    /// switch or an imported backup.
+    pub(super) fn follow_settings(&mut self, before: ShellSettings) -> Task<ShellMessage> {
+        let now = ShellSettings::of(self.core.state());
+        let mut tasks = Vec::new();
+        if now.always_on_top != before.always_on_top {
+            let level = level_of(now.always_on_top);
+            tasks.extend(self.app_windows().map(|id| window::set_level(id, level)));
         }
+        if !self.core.state().console_beside() {
+            tasks.extend(self.blf_id.take().map(window::close));
+        }
+        if now.language != before.language {
+            self.refresh_app_menu();
+        }
+        if now.theme_mode != before.theme_mode && now.theme_mode == ThemeMode::System {
+            tasks.push(detect_system_theme_task());
+        }
+        Task::batch(tasks)
     }
 
     /// Shows a console tab: in the main window, or in the console window, which a second click closes.
@@ -154,8 +160,19 @@ impl Shell {
         }
     }
 
+    /// Brings the main window with the question whether to quit to the front. Mobile quits
+    /// at once: there the OS closes apps.
+    pub(super) fn ask_quit_task(&mut self) -> Task<ShellMessage> {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
+            return self.quit_task();
+        }
+        let shown = self.restore_all_windows_task();
+        Task::batch([shown, window::gain_focus(self.main_id)])
+    }
+
     /// Quits once the SIP engine has unregistered every line and the headset shows no call.
     pub(super) fn quit_task(&self) -> Task<ShellMessage> {
+        set_quitting();
         let headset = self.headset.as_ref().map(Headset::stop);
         let engine = self.core.shutdown();
         let lights_out = async move {

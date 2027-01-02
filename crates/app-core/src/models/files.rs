@@ -8,7 +8,8 @@ use super::{AppPreferences, SipLine};
 /// not read the new file, for example because a setting got one more value: the user then keeps a
 /// copy of the old one.
 /// 2: `accent` may be `Sky`.
-pub(crate) const CONFIG_VERSION: u32 = 2;
+/// 3: `lock_retention_settings` in place of `show_retention_settings`.
+pub(crate) const CONFIG_VERSION: u32 = 3;
 /// 2: `srtp` may be `Dtls`, `transport` may be `Wss`.
 /// 3: `dtmf` and `transport` may be `Auto`.
 pub(crate) const LINES_VERSION: u32 = 3;

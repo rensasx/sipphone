@@ -5,7 +5,9 @@ use app_core::{
     TransferMethod, Transport, TurnTransport, UserActivity,
 };
 
-use super::models::{ConsoleTab, InCallPanel, LineEditorTab, NavTab, PendingImport, SettingsTab};
+use super::models::{
+    ConsoleTab, HistoryDelete, InCallPanel, LineEditorTab, NavTab, PendingImport, SettingsTab,
+};
 
 /// Text typed into a password field. `Debug` never shows it, so a `ScreenAction` log is safe.
 #[derive(Clone)]
@@ -48,6 +50,10 @@ pub enum ScreenAction {
     DismissMenus,
     EscapePressed,
     QuitApp,
+    /// The keys that quit were pressed: they have to be held.
+    /// The user wants to quit: asked first where the app has windows.
+    AskQuit,
+    CancelQuit,
     DialInputChanged(String),
     PressDigit(char),
     PressChar(char),
@@ -106,6 +112,10 @@ pub enum ScreenAction {
     CancelImport,
     UpdatePruneDaysInput(String),
     PruneOldCallsNow,
+    /// Asks before the history loses calls; a longer period loses none and holds at once.
+    AskHistoryDelete(HistoryDelete),
+    ConfirmHistoryDelete,
+    CancelHistoryDelete,
     OpenNewLineModal,
     /// From the line menu too: then closing the editor closes the Settings opened for it.
     OpenEditLineModal(usize),

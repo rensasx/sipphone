@@ -1,5 +1,6 @@
 //! Compile-time checked localization (`en` / `lt`) with zero runtime overhead.
 
+mod delete;
 mod dnd;
 pub mod en;
 mod loudspeaker;
@@ -14,6 +15,7 @@ use std::borrow::Cow;
 use app_core::{Failure, Language, Notice};
 
 pub use app_core::APP_NAME;
+pub use delete::DeleteStrings;
 pub use dnd::DndStrings;
 pub use loudspeaker::LoudspeakerStrings;
 pub use signaling::SignalingStrings;
@@ -359,6 +361,7 @@ pub struct Strings {
     pub backup_scope_settings: &'static str,
     pub backup_scope_lines: &'static str,
     pub backup_scope_passwords: &'static str,
+    pub backup_passwords_tip: &'static str,
     pub backup_scope_contacts: &'static str,
     pub section_backup: &'static str,
     pub section_history: &'static str,
@@ -369,6 +372,8 @@ pub struct Strings {
     pub import_question: &'static str,
     pub import_auto_answer: &'static str,
     pub import_certificates: &'static str,
+    pub delete: DeleteStrings,
+    pub quit_question: &'static str,
     pub data_retention_title: &'static str,
     pub retention_7d: &'static str,
     pub retention_30d: &'static str,

@@ -54,10 +54,11 @@ pub struct AppCore {
 }
 
 impl AppCore {
-    /// The core with nothing loaded yet, and the jobs that load it from `data_dir`
-    /// (`default_data_dir` is the usual one).
+    /// The core with the settings of `data_dir` (`default_data_dir` is the usual one) already in
+    /// force, and the jobs that load everything else. A shell draws nothing and starts nothing
+    /// before the user's choices are known.
     pub fn new(data_dir: Option<PathBuf>) -> (Self, Vec<Job>) {
-        let core = Self {
+        let mut core = Self {
             state: AppState::new(),
             jobs: Jobs::new(Storage::new(data_dir)),
             player: Player::default(),
@@ -77,15 +78,23 @@ impl AppCore {
             #[cfg(test)]
             sound_log: Vec::new(),
         };
-        let load = vec![
+        let mut load = vec![
             core.jobs.of(JobKind::CheckContactsFile),
-            core.jobs.load_saved_config(),
             core.jobs.load_saved_lines(),
             core.jobs.of(JobKind::LoadContacts),
             core.jobs.load_saved_history(),
             core.jobs.detect_default_recording_dir(),
             core.jobs.of(JobKind::DetectAudioDevices),
         ];
+        let read = core.jobs.read_saved_config();
+        if matches!(read.first(), Some(AppAction::ConfigLoaded(_))) {
+            for action in read {
+                load.extend(core.handle(action));
+            }
+        } else {
+            // The defaults hold already; what follows may start the engine, which needs a runtime.
+            load.push(Box::pin(std::future::ready(read)));
+        }
         (core, load)
     }
 

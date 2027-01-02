@@ -1,6 +1,7 @@
 //! Brings `config.toml` and `lines.toml` of another version of the app to the one this version
 //! writes: a key that is missing gets its default, and a value that means nothing here is ignored
-//! and becomes the default. What the app does not know at all stays in the text. No I/O.
+//! and becomes the default. A key that means nothing to this version goes; the copy of the old
+//! file keeps it. No I/O.
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -14,6 +15,8 @@ use crate::{AppError, AppResult};
 
 const VERSION: &str = "version";
 const LINES: &str = "lines";
+/// The passwords of a line are no part of its schema, and stay (`storage/secrets.rs`).
+const LINE_SECRETS: &[&str] = &["password"];
 
 /// A file as this version writes it.
 pub(crate) struct Upgraded {
@@ -29,6 +32,8 @@ pub(crate) fn config(raw: &str) -> AppResult<Option<Upgraded>> {
     let defaults = table_of(&AppState::new().to_persisted())?;
     let mut table = stored.clone();
     let reset = complete::<PersistedConfig>(&mut table, &defaults);
+    let known = known::<PersistedConfig>(&table)?;
+    drop_unknown(&mut table, &known, &[]);
     finish(&stored, table, reset, &defaults)
 }
 
@@ -53,6 +58,8 @@ pub(crate) fn lines(raw: &str) -> AppResult<Option<Upgraded>> {
         }
     }
     reset.extend(complete::<PersistedLines>(&mut table, &defaults));
+    let known = known::<PersistedLines>(&table)?;
+    drop_unknown(&mut table, &known, LINE_SECRETS);
     finish(&stored, table, reset, &defaults)
 }
 
@@ -98,6 +105,29 @@ fn complete<T: DeserializeOwned>(table: &mut Table, defaults: &Table) -> Vec<Str
 
 fn is_readable<T: DeserializeOwned>(table: &Table) -> bool {
     table.clone().try_into::<T>().is_ok()
+}
+
+/// `table` as this version would write it: the keys that mean something to it.
+fn known<T: Serialize + DeserializeOwned>(table: &Table) -> AppResult<Table> {
+    table_of(&table.clone().try_into::<T>()?)
+}
+
+/// Removes, at every depth, the keys that `known` does not have, other than those in `keep`.
+fn drop_unknown(table: &mut Table, known: &Table, keep: &[&str]) {
+    table.retain(|key, _| known.contains_key(key) || keep.contains(&key));
+    for (key, value) in table.iter_mut() {
+        match (value, known.get(key)) {
+            (Value::Table(inner), Some(Value::Table(known))) => drop_unknown(inner, known, keep),
+            (Value::Array(entries), Some(Value::Array(known))) => {
+                for pair in entries.iter_mut().zip(known) {
+                    if let (Value::Table(inner), Value::Table(known)) = pair {
+                        drop_unknown(inner, known, keep);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
 /// Stamps the version. Nothing to do when that and everything else is as it was stored.

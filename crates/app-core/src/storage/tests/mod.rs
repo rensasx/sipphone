@@ -8,6 +8,7 @@ use super::*;
 use crate::AppState;
 use sip_core::Codec;
 
+mod config;
 mod foreign_backup;
 
 fn temp_contacts_path(test: &str) -> PathBuf {
@@ -145,25 +146,6 @@ fn missing_file_can_be_created() {
     assert_eq!(fs::read_to_string(&path).expect("read"), "[]");
 
     fs::remove_dir_all(path.parent().expect("parent")).expect("cleanup");
-}
-
-#[test]
-fn persisted_config_toml_round_trip() {
-    let state = AppState::new();
-    let cfg = state.to_persisted();
-    let serialized = toml::to_string_pretty(&cfg).expect("serialize config");
-    let parsed: PersistedConfig = toml::from_str(&serialized).expect("deserialize config");
-    assert_eq!(parsed.version, cfg.version);
-    assert_eq!(parsed.prefs.language, cfg.prefs.language);
-    assert_eq!(
-        parsed.prefs.separate_console_window,
-        cfg.prefs.separate_console_window
-    );
-    assert_eq!(parsed.prefs.history_retention, cfg.prefs.history_retention);
-    assert_eq!(
-        parsed.prefs.show_retention_settings,
-        cfg.prefs.show_retention_settings
-    );
 }
 
 #[test]
