@@ -5,6 +5,11 @@ name: Release
 # Files are sent straight to the draft: workflow artifacts of a public repository are not private.
 on:
   workflow_dispatch:
+    inputs:
+      overwrite:
+        description: Replace this version if it is published already (removes its files and tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,16 +39,21 @@ jobs:
         id: draft
         env:
           GH_TOKEN: ${{ github.token }}
+          OVERWRITE: ${{ inputs.overwrite }}
         run: |
           version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
           tag="v$version"
-          # A draft of an earlier run is made anew. A published release is never touched.
+          # A draft of an earlier run is made anew. A published release only when asked to, and with
+          # its tag: a tag that stays would keep the new release on the old commit.
           if state="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
-            if [ "$state" != true ]; then
-              echo "$tag is published already: raise the version first" >&2
+            if [ "$state" = true ]; then
+              gh release delete "$tag" --yes
+            elif [ "$OVERWRITE" = true ]; then
+              gh release delete "$tag" --yes --cleanup-tag
+            else
+              echo "$tag is published already: raise the version, or run again with 'overwrite'" >&2
               exit 1
             fi
-            gh release delete "$tag" --yes
           fi
           gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" \
             --title "$tag" --notes "See CHANGELOG.md."
